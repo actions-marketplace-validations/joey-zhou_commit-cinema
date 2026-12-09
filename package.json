@@ -1,0 +1,50 @@
+{
+  "name": "commit-cinema",
+  "version": "0.1.0",
+  "description": "Zero-FFmpeg, 100% local, 60fps dark-cinema Git repository growth visualizer with Human vs AI collaboration beams.",
+  "type": "module",
+  "license": "MIT",
+  "author": "JoeyZhou",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joey-zhou/commit-cinema.git"
+  },
+  "homepage": "https://github.com/joey-zhou/commit-cinema#readme",
+  "bugs": {
+    "url": "https://github.com/joey-zhou/commit-cinema/issues"
+  },
+  "keywords": [
+    "git",
+    "visualization",
+    "gource",
+    "webgl",
+    "webcodecs",
+    "cli",
+    "developer-tools",
+    "commit-history",
+    "video"
+  ],
+  "bin": {
+    "commit-cinema": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.8.0",
+    "vite": "^6.2.0",
+    "vitest": "^3.1.0"
+  }
+}

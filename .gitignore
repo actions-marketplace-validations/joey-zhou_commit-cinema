@@ -1,0 +1,28 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+
+# Media Exports & Local Scratch
+*.mp4
+*.webm
+*.gif
+exports/
+tmp/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local Agent Workspace Files (Never Commit)
+AGENTS.md
+PLAN.md
