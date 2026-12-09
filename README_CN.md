@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎬 commit-cinema
+# commit-cinema
 
 **零 FFmpeg、100% 本地离线、60fps 暗黑电影级 Git 仓库生长动画 CLI —— 专为人类 + AI 协作编程时代打造。**
 
@@ -15,22 +15,22 @@
 
 ---
 
-## ✨ 为什么需要 `commit-cinema`？
+## 为什么需要 `commit-cinema`？
 
 想把一整年的代码仓库演进做成震撼的动态视频，但现有工具各有硬伤：
 
 | 工具类型 | 支持本地私有仓库 | 零 FFmpeg 依赖 | 60fps 电影级 WebGL | 人类 vs AI 协作双光束 | 16:9 & 9:16 一键直出 |
 |---|:---:|:---:|:---:|:---:|:---:|
-| 传统 `Gource` | ✅ | ❌ *（强依赖 FFmpeg + X11）* | ❌ *（老旧 OpenGL 观感）* | ❌ | ❌ |
-| 终端回放工具（`gitlogue` 等） | ✅ | ✅ | ❌ *（仅终端打字机）* | ❌ | ❌ |
-| 在线 GitHub Wrapped / 3D 网页 | ❌ *（仅公开仓库 API）* | ✅ | ⚠️ *（视平台而定）* | ❌ | ⚠️ |
-| **`commit-cinema`** | **✅ 100% 本地离线** | **✅ WebCodecs 原生编码** | **✅ 暗黑电影级 WebGL2** | **✅ 双色粒子光束** | **✅ 横竖屏直出** |
+| 传统 `Gource` | 支持 | 不支持 *（强依赖 FFmpeg + X11）* | 不支持 *（老旧 OpenGL 观感）* | 不支持 | 不支持 |
+| 终端回放工具（`gitlogue` 等） | 支持 | 支持 | 不支持 *（仅终端打字机）* | 不支持 | 不支持 |
+| 在线 GitHub Wrapped / 3D 网页 | 不支持 *（仅公开仓库 API）* | 支持 | 部分支持 *（视平台而定）* | 不支持 | 部分支持 |
+| **`commit-cinema`** | **100% 本地离线** | **WebCodecs 原生编码** | **暗黑电影级 WebGL2** | **双色粒子光束** | **横竖屏直出** |
 
 **`commit-cinema`** 直接在本地读取 `.git` 提交历史——私有代码永不离开本机——通过 WebGL2 渲染 60fps 暗黑电影级有机目录星云，并用截然不同的双色粒子光束呈现 **人类提交** 与 **AI 协作提交**（自动识别 `Co-Authored-By`、Claude Code、Codex、Cursor、OpenCode、Copilot 等标记）。
 
 ---
 
-## 🚀 快速开始
+## 快速开始
 
 > **当前状态**：项目正处于 v0.1 早期架构与核心引擎开发中，欢迎 Star / Watch 追踪首个 npm 正式版本。
 
@@ -47,7 +47,7 @@ npx commit-cinema /path/to/repo --aspect 16:9 --theme obsidian --ai-beams --expo
 
 ---
 
-## 🎯 规划核心特性
+## 规划核心特性
 
 - **零 FFmpeg 原生直出**：基于浏览器端硬件加速 **WebCodecs** + 轻量 MP4/WebM 封装器直接出片，告别繁琐的 FFmpeg 本地安装与编解码踩坑。
 - **100% 离线，私有仓无忧**：仅在 `127.0.0.1` 随机端口流式解析本地 `git log`，零遥测、无需任何 GitHub Token。
@@ -58,7 +58,7 @@ npx commit-cinema /path/to/repo --aspect 16:9 --theme obsidian --ai-beams --expo
 
 ---
 
-## 🏗️ 架构概览
+## 架构概览
 
 ```mermaid
 flowchart LR
@@ -73,7 +73,7 @@ flowchart LR
 
 ---
 
-## 🗺️ 路线图
+## 路线图
 
 - [x] **M0**：项目骨架、架构设计规范与 CLI 契约
 - [ ] **M1**：高速流式 Git 日志解析器 + 人类/AI 归因引擎 + 紧凑时间线数据结构
@@ -83,6 +83,6 @@ flowchart LR
 
 ---
 
-## 📄 开源协议
+## 开源协议
 
 [MIT](./LICENSE) © 2026 JoeyZhou

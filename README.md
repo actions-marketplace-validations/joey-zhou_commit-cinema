@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎬 commit-cinema
+# commit-cinema
 
 **Zero-FFmpeg, 100% local, 60fps dark-cinema Git repository growth visualizer — built for the Human + AI coding era.**
 
@@ -15,22 +15,22 @@ English | [简体中文](./README_CN.md)
 
 ---
 
-## ✨ Why `commit-cinema`?
+## Why `commit-cinema`?
 
 Every year developers want to visualize how their codebase evolved — yet existing tools force painful trade-offs:
 
 | Tool | Local Private Repos | Zero FFmpeg | 60fps Cinematic WebGL | Human vs AI Co-Author Beams | 16:9 & 9:16 Direct MP4/WebM |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Classic `Gource` | ✅ | ❌ *(requires FFmpeg + X11)* | ❌ *(legacy OpenGL look)* | ❌ | ❌ |
-| Terminal Replayers (`gitlogue`, etc.) | ✅ | ✅ | ❌ *(TUI typing only)* | ❌ | ❌ |
-| Cloud GitHub Wrapped / 3D Web Apps | ❌ *(public API only)* | ✅ | ⚠️ *(varies)* | ❌ | ⚠️ |
-| **`commit-cinema`** | **✅ 100% Offline** | **✅ WebCodecs** | **✅ Dark-Cinema WebGL2** | **✅ Dual-Color Particle Beams** | **✅ One-Click Export** |
+| Classic `Gource` | Yes | No *(requires FFmpeg + X11)* | No *(legacy OpenGL look)* | No | No |
+| Terminal Replayers (`gitlogue`, etc.) | Yes | Yes | No *(TUI typing only)* | No | No |
+| Cloud GitHub Wrapped / 3D Web Apps | No *(public API only)* | Yes | Partial *(varies)* | No | Partial |
+| **`commit-cinema`** | **100% Offline** | **WebCodecs** | **Dark-Cinema WebGL2** | **Dual-Color Particle Beams** | **One-Click Export** |
 
 **`commit-cinema`** reads your local `.git` history directly — private repos never leave your machine — and renders a dark-cinema, 60fps organic module galaxy where **human commits** and **AI-assisted commits** (`Co-Authored-By`, Claude Code, Codex, Cursor, OpenCode, Copilot, Gemini, etc.) illuminate your codebase in distinct particle beams.
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 > **Note:** `commit-cinema` is currently in active initial development (v0.1 scaffold). Run locally from source or watch this repo for the first npm release.
 
@@ -47,7 +47,7 @@ npx commit-cinema /path/to/repo --aspect 16:9 --theme obsidian --ai-beams --expo
 
 ---
 
-## 🎯 Planned Features
+## Planned Features
 
 - **Zero-FFmpeg Native Export**: Client-side hardware-accelerated encoding via Chromium **WebCodecs** + lightweight MP4/WebM muxing — no local FFmpeg binary needed.
 - **100% Offline & Private-Repo Safe**: Parses local `git log` streams on localhost only; zero telemetry, zero GitHub token required.
@@ -58,7 +58,7 @@ npx commit-cinema /path/to/repo --aspect 16:9 --theme obsidian --ai-beams --expo
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -73,7 +73,7 @@ See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the full rendering pipeli
 
 ---
 
-## 🗺️ Roadmap
+## Roadmap
 
 - [x] **M0**: Repository scaffold, architecture specification, CLI contract
 - [ ] **M1**: High-speed streaming Git log parser + Human/AI commit attribution + compact timeline schema
@@ -83,10 +83,10 @@ See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the full rendering pipeli
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Issues, feature proposals, and pull requests are welcome once M1 lands. If you are excited about local-first developer storytelling tools, feel free to star and watch the repository!
 
-## 📄 License
+## License
 
 [MIT](./LICENSE) © 2026 JoeyZhou
