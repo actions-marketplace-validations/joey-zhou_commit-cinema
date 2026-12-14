@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>commit-cinema</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage-shell">
+        <div id="viewport-frame" data-aspect="16:9">
+          <canvas id="gl-canvas"></canvas>
+          <canvas id="hud-canvas"></canvas>
+          <div id="status-overlay" class="hidden">
+            <div class="status-card">
+              <div class="status-spinner"></div>
+              <div id="status-text">Loading repository timeline…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="controls-bar" role="region" aria-label="Playback controls">
+        <div class="timeline-row">
+          <button id="btn-play" class="icon-btn" title="Play / Pause (Space)" aria-label="Play or Pause">
+            <span id="play-icon">❚❚</span>
+          </button>
+          <button id="btn-restart" class="icon-btn" title="Restart (R)" aria-label="Restart">↺</button>
+          <div id="scrubber-wrap">
+            <div id="scrubber-milestones"></div>
+            <input id="scrubber" type="range" min="0" max="1000" value="0" step="1" aria-label="Timeline scrubber" />
+          </div>
+          <span id="time-readout" class="mono-readout">00.0s / 20.0s</span>
+          <span id="fps-readout" class="mono-readout fps-badge">60 fps</span>
+        </div>
+
+        <div class="actions-row">
+          <div class="control-group" role="group" aria-label="Aspect ratio">
+            <button class="seg-btn active" data-aspect-btn="16:9">16:9</button>
+            <button class="seg-btn" data-aspect-btn="9:16">9:16</button>
+          </div>
+
+          <div class="control-group" role="group" aria-label="Theme">
+            <button class="seg-btn active" data-theme-btn="obsidian">Obsidian</button>
+            <button class="seg-btn" data-theme-btn="cyber-amber">Cyber Amber</button>
+            <button class="seg-btn" data-theme-btn="nord-frost">Nord Frost</button>
+          </div>
+
+          <div class="control-group" role="group" aria-label="Speed">
+            <button class="seg-btn" data-speed-btn="0.5">0.5×</button>
+            <button class="seg-btn active" data-speed-btn="1">1×</button>
+            <button class="seg-btn" data-speed-btn="2">2×</button>
+          </div>
+
+          <button id="btn-export" class="primary-btn" title="Export 60fps MP4 / WebM">
+            Export MP4 / WebM
+          </button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>

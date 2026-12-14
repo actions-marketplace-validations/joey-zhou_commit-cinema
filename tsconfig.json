@@ -15,5 +15,11 @@
     "resolveJsonModule": true,
     "isolatedModules": true
   },
-  "include": ["src/**/*.ts"]
+  "include": [
+    "src/cli.ts",
+    "src/types.ts",
+    "src/git/**/*.ts",
+    "src/timeline/**/*.ts",
+    "src/server/**/*.ts"
+  ]
 }

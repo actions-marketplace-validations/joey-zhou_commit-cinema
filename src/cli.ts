@@ -1,10 +1,16 @@
 #!/usr/bin/env node
 
-import { realpathSync, writeFileSync } from "node:fs";
+import { existsSync, realpathSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { LineStatsMode } from "./git/parser.js";
+import {
+  openInBrowser,
+  resolveDefaultStaticDir,
+  startDevServer,
+} from "./server/devServer.js";
 import { buildRepositoryTimeline } from "./timeline/pipeline.js";
+import type { AspectRatio, CinemaTheme } from "./types.js";
 
 export interface CinemaCliOptions {
   repoPath: string;
@@ -12,13 +18,16 @@ export interface CinemaCliOptions {
   until?: string;
   maxCommits?: number;
   aiPatterns: string[];
-  aspect: "16:9" | "9:16";
+  aspect: AspectRatio;
   durationSec: number;
-  theme: "obsidian" | "cyber-amber" | "nord-frost";
+  theme: CinemaTheme;
   exportPath?: string;
   jsonOutputPath?: string;
   lineStats: LineStatsMode;
   noWatermark: boolean;
+  noOpen: boolean;
+  noServe: boolean;
+  port: number;
 }
 
 export function parseArgs(argv: string[]): CinemaCliOptions | null {
@@ -40,6 +49,9 @@ export function parseArgs(argv: string[]): CinemaCliOptions | null {
     theme: "obsidian",
     lineStats: "auto",
     noWatermark: false,
+    noOpen: false,
+    noServe: false,
+    port: 0,
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -68,12 +80,19 @@ export function parseArgs(argv: string[]): CinemaCliOptions | null {
       opts.exportPath = resolve(argv[++i]);
     } else if (arg === "--json" && argv[i + 1]) {
       opts.jsonOutputPath = resolve(argv[++i]);
+    } else if (arg === "--port" && argv[i + 1]) {
+      const p = Number.parseInt(argv[++i], 10);
+      if (Number.isFinite(p) && p >= 0 && p <= 65535) opts.port = p;
     } else if (arg === "--line-stats") {
       opts.lineStats = "always";
     } else if (arg === "--no-line-stats") {
       opts.lineStats = "never";
     } else if (arg === "--no-watermark") {
       opts.noWatermark = true;
+    } else if (arg === "--no-open") {
+      opts.noOpen = true;
+    } else if (arg === "--no-serve") {
+      opts.noServe = true;
     } else if (!arg.startsWith("-")) {
       repoArg = arg;
     }
@@ -100,8 +119,11 @@ Options:
   --line-stats           Always compute per-file line additions/deletions
   --no-line-stats        Skip line diff stats for maximum parse speed
   --no-watermark         Hide minimal bottom-right watermark
-  --json <file>          Write compact TimelinePayload JSON to file
-  --export <file>        Export MP4/WebM directly via WebCodecs
+  --port <n>             Local preview port on 127.0.0.1 (default: random)
+  --no-open              Start local preview server without launching browser
+  --no-serve             Parse and print stats only without starting server
+  --json <file>          Write compact TimelinePayload JSON and exit
+  --export <file>        Save exported MP4/WebM from browser to local path
   -v, --version          Show version
   -h, --help             Show help
 `);
@@ -142,11 +164,69 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
     if (opts.jsonOutputPath) {
       writeFileSync(opts.jsonOutputPath, JSON.stringify(payload), "utf8");
       console.log(`[commit-cinema] Wrote timeline JSON to ${opts.jsonOutputPath}`);
-    } else {
-      console.log(
-        `[commit-cinema] Ready (${opts.aspect}, theme=${opts.theme}). WebGL2 cinema preview server lands in Milestone 2.`,
-      );
+      return;
     }
+
+    if (opts.noServe) {
+      return;
+    }
+
+    const staticDir = resolveDefaultStaticDir();
+    if (!existsSync(resolve(staticDir, "index.html"))) {
+      console.error(
+        `[commit-cinema] Client renderer bundle not found at ${staticDir}. Run "npm run build" first.`,
+      );
+      process.exitCode = 1;
+      return;
+    }
+
+    let resolveExit!: () => void;
+    const waitForShutdown = new Promise<void>((r) => {
+      resolveExit = r;
+    });
+
+    const running = await startDevServer({
+      timeline: payload,
+      viewConfig: {
+        aspect: opts.aspect,
+        theme: opts.theme,
+        noWatermark: opts.noWatermark,
+      },
+      staticDir,
+      port: opts.port,
+      exportPath: opts.exportPath,
+      // Auto-exit when the browser closes during interactive launches; stay alive under --no-open.
+      autoShutdownOnClose: !opts.noOpen,
+      onExportSaved: ({ path, bytes }) => {
+        const mb = (bytes / (1024 * 1024)).toFixed(2);
+        console.log(`[commit-cinema] Export saved to ${path} (${mb} MB).`);
+      },
+      onAutoShutdown: () => {
+        console.log("[commit-cinema] Preview tab closed — shutting down cleanly.");
+        resolveExit();
+      },
+    });
+
+    const shutdownOnSignal = (): void => {
+      process.off("SIGINT", shutdownOnSignal);
+      process.off("SIGTERM", shutdownOnSignal);
+      console.log("\n[commit-cinema] Stopping local preview server…");
+      void running.close().then(() => resolveExit());
+    };
+    process.on("SIGINT", shutdownOnSignal);
+    process.on("SIGTERM", shutdownOnSignal);
+
+    console.log(
+      `[commit-cinema] Preview live at ${running.url} (${opts.aspect}, theme=${opts.theme}, loopback-only). Press Ctrl+C to stop.`,
+    );
+
+    if (!opts.noOpen) {
+      openInBrowser(running.url);
+    }
+
+    await waitForShutdown;
+    process.off("SIGINT", shutdownOnSignal);
+    process.off("SIGTERM", shutdownOnSignal);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error(`[commit-cinema] ${message}`);

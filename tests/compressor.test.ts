@@ -164,7 +164,7 @@ describe("Timeline Compressor & Directory Folding", () => {
     for (let i = 0; i < 10_000; i++) {
       const top = `pkg-${i % 25}`;
       const sub = `mod-${Math.floor(i / 25) % 20}`;
-      const isAi = i % 4 === 0;
+      const isAi = i >= 5000 && i % 2 === 0;
       const hash = i.toString(16).padStart(40, "0");
       rawCommits[i] = {
         hash,
@@ -222,5 +222,9 @@ describe("Timeline Compressor & Directory Folding", () => {
     expect(payload.commits[0].t).toBe(0);
     expect(payload.commits[9999].t).toBe(30);
     expect(payload.milestones).toHaveLength(2);
+    expect(payload.storyEvents.some((e) => e.kind === "genesis")).toBe(true);
+    expect(payload.storyEvents.some((e) => e.kind === "ai-first")).toBe(true);
+    expect(payload.storyEvents.some((e) => e.kind === "release")).toBe(true);
+    expect(payload.activityBins).toHaveLength(120);
   });
 });

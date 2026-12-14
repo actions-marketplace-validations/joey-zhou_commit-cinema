@@ -10,6 +10,7 @@ coverage/
 *.webm
 *.gif
 exports/
+outputs/
 tmp/
 
 # Environment & Secrets

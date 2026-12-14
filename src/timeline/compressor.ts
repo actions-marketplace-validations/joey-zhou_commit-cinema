@@ -1,8 +1,10 @@
 import type {
+  ActivityBin,
   AttributedCommit,
   AttributionSummary,
   GitTag,
   RawFileChange,
+  StoryMilestone,
   TimelineCommit,
   TimelineFileChange,
   TimelineMilestone,
@@ -24,6 +26,279 @@ const MAX_GAP_WEIGHT = 4.0;
 const TAG_BREATHING_WEIGHT = 0.6;
 const MAX_SUBJECT_LENGTH = 160;
 const FOLD_CANDIDATE_DEPTHS = [2, 1] as const;
+const ACTIVITY_BIN_COUNT = 120;
+
+/**
+ * Determine the meaningful module key for each file path.
+ * If one wrapper directory (like `src/` or `main/`) owns >55% of files and contains multiple subdirectories,
+ * promote its immediate children (e.g. `main/boards`, `main/audio`) into top-level architectural modules.
+ */
+export function resolveDominantModulePrefix(paths: readonly string[]): string | null {
+  if (paths.length < 12) return null;
+  const topCounts = new Map<string, number>();
+  const secondLevelByTop = new Map<string, Set<string>>();
+
+  for (const p of paths) {
+    const clean = normalizePath(p);
+    const parts = clean.split("/");
+    if (parts.length < 2) continue;
+    const top = parts[0];
+    topCounts.set(top, (topCounts.get(top) ?? 0) + 1);
+    if (parts.length >= 3) {
+      let subs = secondLevelByTop.get(top);
+      if (!subs) {
+        subs = new Set();
+        secondLevelByTop.set(top, subs);
+      }
+      subs.add(parts[1]);
+    }
+  }
+
+  let bestTop: string | null = null;
+  let bestCount = 0;
+  for (const [top, count] of topCounts) {
+    if (count > bestCount) {
+      bestTop = top;
+      bestCount = count;
+    }
+  }
+
+  if (
+    bestTop &&
+    bestCount / paths.length >= 0.55 &&
+    (secondLevelByTop.get(bestTop)?.size ?? 0) >= 3
+  ) {
+    return bestTop;
+  }
+  return null;
+}
+
+export function extractModuleKey(rawPath: string, dominantPrefix: string | null): string {
+  const clean = normalizePath(rawPath);
+  const parts = clean.split("/");
+  if (parts.length <= 1) return "(root)";
+  if (dominantPrefix && parts[0] === dominantPrefix && parts.length >= 3) {
+    return `${parts[0]}/${parts[1]}`;
+  }
+  return parts[0];
+}
+
+function buildActivityBins(
+  commits: readonly TimelineCommit[],
+  totalFrames: number,
+): ActivityBin[] {
+  const bins: ActivityBin[] = Array.from({ length: ACTIVITY_BIN_COUNT }, (_, idx) => ({
+    progress: ACTIVITY_BIN_COUNT > 1 ? idx / (ACTIVITY_BIN_COUNT - 1) : 0,
+    humanCommits: 0,
+    aiCommits: 0,
+    filesTouched: 0,
+  }));
+  const maxFrame = Math.max(1, totalFrames - 1);
+
+  for (const c of commits) {
+    const idx = Math.min(
+      ACTIVITY_BIN_COUNT - 1,
+      Math.max(0, Math.floor((c.frame / maxFrame) * (ACTIVITY_BIN_COUNT - 1))),
+    );
+    const bin = bins[idx];
+    if (c.kind === "human") {
+      bin.humanCommits++;
+    } else {
+      bin.aiCommits++;
+    }
+    bin.filesTouched += c.files.length;
+  }
+
+  return bins;
+}
+
+function semverImportance(tagName: string): number {
+  const m = /^v?(\d+)\.(\d+)(?:\.(\d+))?$/.exec(tagName.trim());
+  if (!m) return 0;
+  if (m[2] === "0" && (!m[3] || m[3] === "0")) return 2; // Major release (v1.0.0, v2.0.0)
+  if (!m[3] || m[3] === "0") return 1; // Minor release (v1.5.0)
+  return 0;
+}
+
+function curateStoryMilestones(
+  commits: readonly TimelineCommit[],
+  paths: readonly string[],
+  milestones: readonly TimelineMilestone[],
+  totalFrames: number,
+): StoryMilestone[] {
+  if (commits.length === 0) return [];
+
+  const dominantPrefix = resolveDominantModulePrefix(paths);
+  const candidates: Array<StoryMilestone & { priority: number }> = [];
+
+  // 1. Genesis milestone at commit 0 (mark AI-native if commit 0 itself was AI-authored).
+  const first = commits[0];
+  const isAiNativeGenesis = first.kind !== "human";
+  candidates.push({
+    kind: "genesis",
+    badge: isAiNativeGenesis ? "GENESIS · AI" : "GENESIS",
+    title: isAiNativeGenesis ? `AI-Native Start (${first.aiTool ?? "AI"})` : "Repository Created",
+    detail: first.subject || `Initial commit (${first.files.length} files)`,
+    commitIndex: 0,
+    commitHash: first.hash,
+    ts: first.ts,
+    t: first.t,
+    frame: first.frame,
+    priority: 100,
+  });
+
+  // 2. First AI collaboration milestone (when a human repo transitions into AI-assisted coding).
+  const firstAiIdx = commits.findIndex((c) => c.kind !== "human");
+  if (firstAiIdx > 0) {
+    const c = commits[firstAiIdx];
+    const modCounts = new Map<string, number>();
+    for (const f of c.files) {
+      const p = paths[f.pathId];
+      if (!p) continue;
+      const mod = extractModuleKey(p, dominantPrefix);
+      modCounts.set(mod, (modCounts.get(mod) ?? 0) + 1);
+    }
+    const topMod = Array.from(modCounts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0];
+    candidates.push({
+      kind: "ai-first",
+      badge: "AI ERA BEGINS",
+      title: `First ${c.aiTool ?? "AI"} Commit`,
+      detail: c.subject,
+      ...(topMod && topMod !== "(root)" ? { modulePath: topMod } : {}),
+      commitIndex: firstAiIdx,
+      commitHash: c.hash,
+      ts: c.ts,
+      t: c.t,
+      frame: c.frame,
+      priority: 98,
+    });
+  }
+
+  // 3. Curated Git Tag releases: always favor major releases (v1.0.0, v2.0.0) plus well-spaced minor/latest tags.
+  const majorTags = milestones.filter((m) => semverImportance(m.tag) === 2);
+  const minorTags = milestones.filter((m) => semverImportance(m.tag) >= 1);
+  const tagPool = minorTags.length >= 2 ? minorTags : milestones;
+
+  const pushTag = (ms: TimelineMilestone, priority: number): void => {
+    if (candidates.some((c) => c.kind === "release" && c.title === ms.tag)) return;
+    const c = commits[ms.commitIndex];
+    candidates.push({
+      kind: "release",
+      badge: "RELEASE",
+      title: ms.tag,
+      detail: ms.message || c?.subject || `Milestone ${ms.tag}`,
+      commitIndex: ms.commitIndex,
+      commitHash: ms.commitHash,
+      ts: ms.ts,
+      t: ms.t,
+      frame: ms.frame,
+      priority,
+    });
+  };
+
+  for (const ms of majorTags) {
+    pushTag(ms, 96);
+  }
+  const maxTagEvents = 6;
+  const tagStride = Math.max(1, Math.ceil(tagPool.length / maxTagEvents));
+  for (let i = 0; i < tagPool.length; i += tagStride) {
+    pushTag(tagPool[i], 86);
+  }
+  if (tagPool.length > 0) {
+    pushTag(tagPool[tagPool.length - 1], 90);
+  }
+
+  // 4. Key architectural module births (largest eventual modules).
+  const moduleStats = new Map<string, { firstCommit: number; uniqueFiles: Set<number> }>();
+  for (let i = 0; i < commits.length; i++) {
+    for (const f of commits[i].files) {
+      const p = paths[f.pathId];
+      if (!p) continue;
+      const mod = extractModuleKey(p, dominantPrefix);
+      if (mod === "(root)") continue;
+      let stat = moduleStats.get(mod);
+      if (!stat) {
+        stat = { firstCommit: i, uniqueFiles: new Set() };
+        moduleStats.set(mod, stat);
+      }
+      stat.uniqueFiles.add(f.pathId);
+    }
+  }
+
+  const topModules = Array.from(moduleStats.entries())
+    .filter(([, s]) => s.firstCommit > 0 && s.uniqueFiles.size >= 4)
+    .sort((a, b) => b[1].uniqueFiles.size - a[1].uniqueFiles.size)
+    .slice(0, 6);
+
+  for (const [modName, stat] of topModules) {
+    const c = commits[stat.firstCommit];
+    candidates.push({
+      kind: "module-born",
+      badge: "MODULE BORN",
+      title: modName,
+      detail: `Grows to ${stat.uniqueFiles.size} files · ${c.subject}`,
+      modulePath: modName,
+      commitIndex: stat.firstCommit,
+      commitHash: c.hash,
+      ts: c.ts,
+      t: c.t,
+      frame: c.frame,
+      priority: 80,
+    });
+  }
+
+  // 5. Peak single-commit architectural surge (excluding commit 0).
+  if (commits.length >= 6) {
+    let bestSurgeIdx = -1;
+    let bestSurgeFiles = 8;
+    for (let i = 1; i < commits.length; i++) {
+      if (commits[i].files.length > bestSurgeFiles) {
+        bestSurgeFiles = commits[i].files.length;
+        bestSurgeIdx = i;
+      }
+    }
+    if (bestSurgeIdx > 0) {
+      const c = commits[bestSurgeIdx];
+      const modCounts = new Map<string, number>();
+      for (const f of c.files) {
+        const p = paths[f.pathId];
+        if (!p) continue;
+        const mod = extractModuleKey(p, dominantPrefix);
+        modCounts.set(mod, (modCounts.get(mod) ?? 0) + 1);
+      }
+      const topMod = Array.from(modCounts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0];
+      candidates.push({
+        kind: "surge",
+        badge: "MAJOR SURGE",
+        title: `${bestSurgeFiles} Files Changed`,
+        detail: c.subject,
+        ...(topMod && topMod !== "(root)" ? { modulePath: topMod } : {}),
+        commitIndex: bestSurgeIdx,
+        commitHash: c.hash,
+        ts: c.ts,
+        t: c.t,
+        frame: c.frame,
+        priority: 84,
+      });
+    }
+  }
+
+  // Space out selected story milestones cleanly (~6.5% of video) so cards stay legible without dead stretches.
+  const minFrameGap = Math.max(40, Math.floor(totalFrames * 0.065));
+  const selected: StoryMilestone[] = [];
+  const byPriority = [...candidates].sort((a, b) => b.priority - a.priority || a.frame - b.frame);
+
+  for (const cand of byPriority) {
+    if (selected.length >= 9) break;
+    const tooClose = selected.some((existing) => Math.abs(existing.frame - cand.frame) < minFrameGap);
+    if (tooClose) continue;
+    const { priority: _unused, ...clean } = cand;
+    selected.push(clean);
+  }
+
+  selected.sort((a, b) => a.frame - b.frame || a.commitIndex - b.commitIndex);
+  return selected;
+}
 
 export interface CompressTimelineOptions {
   repoName: string;
@@ -533,6 +808,14 @@ export function compressTimeline(
     }
   }
 
+  const activityBins = buildActivityBins(timelineCommits, totalFrames);
+  const storyEvents = curateStoryMilestones(
+    timelineCommits,
+    fileTransform.paths,
+    milestones,
+    totalFrames,
+  );
+
   return {
     version: 1,
     meta: {
@@ -553,6 +836,8 @@ export function compressTimeline(
     paths: fileTransform.paths,
     commits: timelineCommits,
     milestones,
+    storyEvents,
+    activityBins,
     attribution,
   };
 }

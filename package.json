@@ -37,7 +37,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc",
+    "build": "tsc && vite build",
     "typecheck": "tsc -p tsconfig.typecheck.json --noEmit",
     "test": "vitest run"
   },
