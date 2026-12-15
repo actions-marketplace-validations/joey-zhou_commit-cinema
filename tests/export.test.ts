@@ -16,8 +16,8 @@ describe("Zero-FFmpeg Exporter & Headless Browser Discovery", () => {
 
     expect(getExportDimensions("16:9", "mp4")).toEqual({ width: 1920, height: 1080 });
     expect(getExportDimensions("9:16", "mp4")).toEqual({ width: 1080, height: 1920 });
-    expect(getExportDimensions("16:9", "gif")).toEqual({ width: 720, height: 406 });
-    expect(getExportDimensions("9:16", "gif")).toEqual({ width: 406, height: 720 });
+    expect(getExportDimensions("16:9", "gif")).toEqual({ width: 680, height: 382 });
+    expect(getExportDimensions("9:16", "gif")).toEqual({ width: 382, height: 680 });
 
     // Odd custom dimensions must round up to even integers required by YUV420 encoders.
     expect(getExportDimensions("16:9", "mp4", { width: 1281, height: 721 })).toEqual({

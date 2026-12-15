@@ -87,8 +87,8 @@ export function getExportDimensions(
     };
   }
   if (format === "gif") {
-    // 720x406 fits GitHub README width crisply while keeping 15s loops comfortably under 8MB.
-    return aspect === "9:16" ? { width: 406, height: 720 } : { width: 720, height: 406 };
+    // 680x382 keeps 12-15s dark-cinema loops sharp while staying under GitHub's 5MB Camo proxy limit.
+    return aspect === "9:16" ? { width: 382, height: 680 } : { width: 680, height: 382 };
   }
   return aspect === "9:16" ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 };
 }
@@ -473,7 +473,7 @@ async function exportAsLoopingGif(options: ExportVideoOptions): Promise<ExportVi
   const t0 = performance.now();
   const simFps = options.timeline.meta.fps || 60;
   const totalSimFrames = options.timeline.meta.totalFrames;
-  const gifFps = Math.max(8, Math.min(20, options.gifFps ?? 12));
+  const gifFps = Math.max(8, Math.min(20, options.gifFps ?? 10));
   const stepStride = Math.max(1, Math.round(simFps / gifFps));
   const actualGifFps = simFps / stepStride;
   // GIF delay resolution is 10ms centiseconds.
