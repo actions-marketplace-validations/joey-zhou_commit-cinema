@@ -45,11 +45,12 @@ Every year developers want to visualize how their codebase evolved — yet exist
 ### Interactive Browser Preview
 
 ```bash
-# Run directly on any local Git repository (opens 127.0.0.1 preview)
-npx commit-cinema .
+# Run directly on any local Git repository (opens 127.0.0.1 preview, no npm publish needed)
+npx github:joey-zhou/commit-cinema .
 
-# Run from source
-npm install && npm run build
+# Or run from a local clone
+git clone https://github.com/joey-zhou/commit-cinema.git
+cd commit-cinema && npm install && npm run build
 node dist/cli.js /path/to/your/repo
 ```
 
@@ -57,16 +58,16 @@ node dist/cli.js /path/to/your/repo
 
 ```bash
 # Export a 15-second 1080p60 widescreen MP4 (H.264, Fast Start)
-npx commit-cinema . --duration 15 --aspect 16:9 --export ./recap-16x9.mp4
+npx github:joey-zhou/commit-cinema . --duration 15 --aspect 16:9 --export ./recap-16x9.mp4
 
 # Export a 9:16 vertical reel (1080x1920 @ 60fps) with portrait safe-zone HUD
-npx commit-cinema . --since 2026-01-01 --aspect 9:16 --duration 15 --export ./recap-9x16.mp4
+npx github:joey-zhou/commit-cinema . --since 2026-01-01 --aspect 9:16 --duration 15 --export ./recap-9x16.mp4
 
 # Export a looping README showcase GIF (pure JS, zero FFmpeg)
-npx commit-cinema . --duration 15 --aspect 16:9 --export ./demo.gif
+npx github:joey-zhou/commit-cinema . --duration 15 --aspect 16:9 --export ./demo.gif
 
 # Export VP9 WebM or use custom AI attribution regexes
-npx commit-cinema /path/to/repo --theme cyber-amber --ai-pattern "my-ai-bot" --export ./reel.webm
+npx github:joey-zhou/commit-cinema /path/to/repo --theme cyber-amber --ai-pattern "my-ai-bot" --export ./reel.webm
 ```
 
 ### CLI Options
@@ -117,7 +118,8 @@ See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the full rendering pipeli
 - [x] **M1**: High-speed streaming Git log parser + Human/AI attribution + non-linear timeline compressor & directory folding
 - [x] **M2**: WebGL2 dark-cinema modular constellation renderer + Kawase bloom + storyline waveform & 16:9/9:16 adaptive HUD
 - [x] **M3**: Zero-FFmpeg WebCodecs MP4/WebM & pure-JS GIF exporter + headless CLI auto-export (`--export`) + static GitHub Pages showcase
-- [ ] **v0.1.0 Public Launch**: Publish to npm registry and expand community showcase gallery
+- [x] **v0.1.0 GitHub Launch**: Public release with live GitHub Pages demo and zero-config `npx github:joey-zhou/commit-cinema`
+- [ ] **Community Expansion**: Optional npm registry mirror & expanded showcase gallery
 
 ---
 

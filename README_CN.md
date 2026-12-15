@@ -44,11 +44,12 @@
 ### 本地实时交互预览
 
 ```bash
-# 直接在任意本地 Git 仓库根目录启动 127.0.0.1 预览
-npx commit-cinema .
+# 直接在任意本地 Git 仓库根目录启动 127.0.0.1 预览（零配置直跑）
+npx github:joey-zhou/commit-cinema .
 
-# 从源码构建运行
-npm install && npm run build
+# 或克隆源码本地运行
+git clone https://github.com/joey-zhou/commit-cinema.git
+cd commit-cinema && npm install && npm run build
 node dist/cli.js /path/to/your/repo
 ```
 
@@ -56,16 +57,16 @@ node dist/cli.js /path/to/your/repo
 
 ```bash
 # 导出 15 秒 1080p60 横屏 MP4（H.264 Fast Start）
-npx commit-cinema . --duration 15 --aspect 16:9 --export ./recap-16x9.mp4
+npx github:joey-zhou/commit-cinema . --duration 15 --aspect 16:9 --export ./recap-16x9.mp4
 
 # 导出 9:16 竖屏 1080x1920@60fps 视频（HUD 自动避让安全区）
-npx commit-cinema . --since 2026-01-01 --aspect 9:16 --duration 15 --export ./recap-9x16.mp4
+npx github:joey-zhou/commit-cinema . --since 2026-01-01 --aspect 9:16 --duration 15 --export ./recap-9x16.mp4
 
 # 纯 JS 零 FFmpeg 直出 README 首屏循环 GIF
-npx commit-cinema . --duration 15 --aspect 16:9 --export ./demo.gif
+npx github:joey-zhou/commit-cinema . --duration 15 --aspect 16:9 --export ./demo.gif
 
 # 导出 VP9 WebM 或自定义 AI 归因正则
-npx commit-cinema /path/to/repo --theme cyber-amber --ai-pattern "my-ai-bot" --export ./reel.webm
+npx github:joey-zhou/commit-cinema /path/to/repo --theme cyber-amber --ai-pattern "my-ai-bot" --export ./reel.webm
 ```
 
 ### 常用 CLI 参数
@@ -116,7 +117,8 @@ flowchart LR
 - [x] **M1**：高速流式 Git 日志解析器 + 人类/AI 归因引擎 + 非线性时间压缩与大仓目录折叠
 - [x] **M2**：WebGL2 暗黑分星区架构渲染器 + Kawase Bloom + 演进波形轨与 16:9/9:16 自适应 HUD
 - [x] **M3**：零 FFmpeg WebCodecs MP4/WebM 与纯 JS GIF 导出引擎 + 无头 CLI 自动导出（`--export`）+ GitHub Pages 静态体验页
-- [ ] **v0.1.0 正式发布**：发布至 npm registry 并持续扩充社区开源仓案例库
+- [x] **v0.1.0 GitHub 首发**：公开仓库、在线体验页与零配置 `npx github:joey-zhou/commit-cinema`
+- [ ] **社区生态拓展**：可选 npm 镜像同步与更多顶流开源仓案例库
 
 ---
 
