@@ -94,6 +94,9 @@ class CinemaApp {
   private readonly btnCancelExport = document.getElementById("btn-cancel-export") as HTMLButtonElement;
 
   private readonly demoSwitcher = document.getElementById("demo-switcher") as HTMLDivElement;
+  private readonly btnLoadJson = document.getElementById("btn-load-json") as HTMLButtonElement | null;
+  private readonly jsonFileInput = document.getElementById("json-file-input") as HTMLInputElement | null;
+  private readonly linkGithub = document.getElementById("link-github") as HTMLAnchorElement | null;
   private readonly btnPlay = document.getElementById("btn-play") as HTMLButtonElement;
   private readonly playIcon = document.getElementById("play-icon") as HTMLSpanElement;
   private readonly btnRestart = document.getElementById("btn-restart") as HTMLButtonElement;
@@ -153,6 +156,7 @@ class CinemaApp {
       this.applyTheme(this.config.theme);
       this.populateMilestoneTicks();
       this.renderDemoSwitcher();
+      this.applyStaticUiVisibility();
       this.bindControls();
       this.exposeAutomationHook();
 
@@ -274,6 +278,42 @@ class CinemaApp {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       this.showStatus(`Failed to load ${demo.label}: ${msg}`);
+    }
+  }
+
+  private applyStaticUiVisibility(): void {
+    // Only show GitHub CTA and local JSON loader in static Pages showcase mode (keep local CLI preview minimal).
+    if (this.isStaticMode) {
+      this.btnLoadJson?.classList.remove("hidden");
+      this.linkGithub?.classList.remove("hidden");
+    }
+  }
+
+  private async loadLocalJsonFile(file: File): Promise<void> {
+    if (this.isExporting) return;
+    this.showStatus(`Loading ${file.name}…`);
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as TimelinePayload | TimelineApiResponse;
+      const nextTimeline = "timeline" in parsed && parsed.timeline ? parsed.timeline : (parsed as TimelinePayload);
+      if (!nextTimeline || nextTimeline.version !== 1 || !Array.isArray(nextTimeline.commits) || !nextTimeline.meta) {
+        throw new Error("Invalid commit-cinema TimelinePayload JSON file.");
+      }
+
+      this.timeline = nextTimeline;
+      this.activeDemoId = null;
+      document.title = `commit-cinema — ${this.timeline.meta.repoName}`;
+      this.sim = new CinemaSimulation(this.timeline, this.config.aspect);
+      this.populateMilestoneTicks();
+      this.renderDemoSwitcher();
+      this.sim.stepFrame();
+      this.renderCurrentFrame();
+      this.hideStatus();
+      this.setPlaying(true);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      this.showStatus(`Failed to load JSON: ${msg}`);
+      setTimeout(() => this.hideStatus(), 3000);
     }
   }
 
@@ -443,6 +483,39 @@ class CinemaApp {
 
     this.btnCancelExport.addEventListener("click", () => {
       this.exportAbort?.abort();
+    });
+
+    this.btnLoadJson?.addEventListener("click", () => {
+      if (!this.isExporting) this.jsonFileInput?.click();
+    });
+
+    this.jsonFileInput?.addEventListener("change", () => {
+      const file = this.jsonFileInput?.files?.[0];
+      if (file) {
+        void this.loadLocalJsonFile(file);
+        this.jsonFileInput.value = "";
+      }
+    });
+
+    // Support drag-and-drop of local `commit-cinema --json` files directly onto the stage.
+    window.addEventListener("dragover", (e) => {
+      if (!this.isStaticMode || this.isExporting) return;
+      e.preventDefault();
+      this.viewportFrame.classList.add("drag-over");
+    });
+    window.addEventListener("dragleave", (e) => {
+      if (e.relatedTarget === null) {
+        this.viewportFrame.classList.remove("drag-over");
+      }
+    });
+    window.addEventListener("drop", (e) => {
+      if (!this.isStaticMode || this.isExporting) return;
+      e.preventDefault();
+      this.viewportFrame.classList.remove("drag-over");
+      const file = e.dataTransfer?.files?.[0];
+      if (file && file.name.toLowerCase().endsWith(".json")) {
+        void this.loadLocalJsonFile(file);
+      }
     });
 
     window.addEventListener("keydown", (e) => {

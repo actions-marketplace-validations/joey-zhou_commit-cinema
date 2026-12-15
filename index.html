@@ -68,6 +68,20 @@
           </div>
 
           <div class="export-controls">
+            <input id="json-file-input" type="file" accept=".json,application/json" class="hidden" />
+            <button id="btn-load-json" class="seg-btn static-only hidden" title="Load local commit-cinema --json timeline file (stays 100% in browser)">
+              Load JSON
+            </button>
+            <a
+              id="link-github"
+              class="github-link static-only hidden"
+              href="https://github.com/joey-zhou/commit-cinema"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Star commit-cinema on GitHub"
+            >
+              ★ GitHub
+            </a>
             <div class="control-group" role="group" aria-label="Export format">
               <button class="seg-btn active" data-format-btn="mp4">MP4</button>
               <button class="seg-btn" data-format-btn="webm">WebM</button>

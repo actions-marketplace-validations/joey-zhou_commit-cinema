@@ -119,8 +119,9 @@ body {
 }
 
 #export-progress-wrap.hidden,
-#demo-switcher.hidden {
-  display: none;
+#demo-switcher.hidden,
+.hidden {
+  display: none !important;
 }
 
 #export-progress-wrap {
@@ -338,4 +339,31 @@ body {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none;
+}
+
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-main);
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.05);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.github-link:hover {
+  border-color: rgba(56, 189, 248, 0.65);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+#viewport-frame.drag-over {
+  box-shadow:
+    0 0 0 2px var(--accent-human),
+    0 0 40px rgba(56, 189, 248, 0.35);
 }
