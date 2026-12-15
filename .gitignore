@@ -1,6 +1,7 @@
 # Dependencies & Build Outputs
 node_modules/
 dist/
+dist-pages/
 build/
 .vite/
 coverage/
@@ -9,6 +10,7 @@ coverage/
 *.mp4
 *.webm
 *.gif
+!docs/assets/demo.gif
 exports/
 outputs/
 tmp/

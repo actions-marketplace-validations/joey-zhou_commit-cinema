@@ -25,7 +25,10 @@ const MIME_TYPES: Record<string, string> = {
 
 export interface DevServerOptions {
   timeline: TimelinePayload;
-  viewConfig: Omit<CinemaViewConfig, "serverExportEnabled" | "serverExportFilename">;
+  viewConfig: Omit<
+    CinemaViewConfig,
+    "serverExportEnabled" | "serverExportFilename" | "serverExportFormat"
+  >;
   /** Optional static client asset root; defaults to dist/client next to compiled server. */
   staticDir?: string;
   /** Optional explicit port (defaults to 0 = OS-assigned ephemeral port). */
@@ -34,7 +37,9 @@ export interface DevServerOptions {
   exportPath?: string;
   /** Automatically close server shortly after the browser tab sends POST /api/shutdown (default true). */
   autoShutdownOnClose?: boolean;
-  onExportSaved?: (info: { path: string; bytes: number }) => void;
+  onExportProgress?: (info: { phase: string; frame: number; totalFrames: number; percent: number }) => void;
+  onExportSaved?: (info: { path: string; bytes: number; codec?: string; format?: string }) => void;
+  onExportError?: (message: string) => void;
   onAutoShutdown?: () => void;
 }
 
@@ -87,11 +92,43 @@ function safeResolveStaticFile(staticRoot: string, urlPathname: string): string 
   return candidate;
 }
 
+function inferServerExportFormat(filePath: string): "mp4" | "webm" | "gif" {
+  const ext = extname(filePath).toLowerCase();
+  if (ext === ".webm") return "webm";
+  if (ext === ".gif") return "gif";
+  return "mp4";
+}
+
+function readSmallJsonBody(req: IncomingMessage, maxBytes = 64 * 1024): Promise<Record<string, unknown>> {
+  return new Promise((resolveBody, rejectBody) => {
+    const chunks: Buffer[] = [];
+    let total = 0;
+    req.on("data", (chunk: Buffer) => {
+      total += chunk.length;
+      if (total > maxBytes) {
+        req.destroy();
+        rejectBody(new Error("Payload too large"));
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("error", rejectBody);
+    req.on("end", () => {
+      try {
+        const text = Buffer.concat(chunks).toString("utf8");
+        resolveBody(text ? (JSON.parse(text) as Record<string, unknown>) : {});
+      } catch (err) {
+        rejectBody(err);
+      }
+    });
+  });
+}
+
 function handleExportUpload(
   req: IncomingMessage,
   res: ServerResponse,
   exportPath: string,
-  onExportSaved?: (info: { path: string; bytes: number }) => void,
+  onExportSaved?: (info: { path: string; bytes: number; codec?: string; format?: string }) => void,
 ): void {
   const contentLength = Number(req.headers["content-length"] ?? "0");
   if (Number.isFinite(contentLength) && contentLength > MAX_EXPORT_BYTES) {
@@ -99,6 +136,9 @@ function handleExportUpload(
     req.resume();
     return;
   }
+
+  const codecHeader = typeof req.headers["x-export-codec"] === "string" ? req.headers["x-export-codec"] : undefined;
+  const formatHeader = typeof req.headers["x-export-format"] === "string" ? req.headers["x-export-format"] : undefined;
 
   mkdirSync(dirname(exportPath), { recursive: true });
   const ws = createWriteStream(exportPath);
@@ -137,7 +177,12 @@ function handleExportUpload(
     if (aborted) return;
     ws.end(() => {
       if (aborted) return;
-      onExportSaved?.({ path: exportPath, bytes: bytesWritten });
+      onExportSaved?.({
+        path: exportPath,
+        bytes: bytesWritten,
+        codec: codecHeader,
+        format: formatHeader,
+      });
       sendJson(res, 200, { ok: true, path: exportPath, bytes: bytesWritten });
     });
   });
@@ -152,7 +197,12 @@ export async function startDevServer(options: DevServerOptions): Promise<Running
     config: {
       ...options.viewConfig,
       serverExportEnabled: Boolean(exportPath),
-      ...(exportPath ? { serverExportFilename: basename(exportPath) } : {}),
+      ...(exportPath
+        ? {
+            serverExportFilename: basename(exportPath),
+            serverExportFormat: inferServerExportFormat(exportPath),
+          }
+        : {}),
     },
     timeline: options.timeline,
   };
@@ -195,6 +245,32 @@ export async function startDevServer(options: DevServerOptions): Promise<Running
         return;
       }
       handleExportUpload(req, res, exportPath, options.onExportSaved);
+      return;
+    }
+
+    if (method === "POST" && pathname === "/api/export-progress") {
+      void readSmallJsonBody(req)
+        .then((body) => {
+          options.onExportProgress?.({
+            phase: typeof body.phase === "string" ? body.phase : "encoding",
+            frame: Number(body.frame) || 0,
+            totalFrames: Number(body.totalFrames) || 0,
+            percent: Number(body.percent) || 0,
+          });
+          sendJson(res, 200, { ok: true });
+        })
+        .catch(() => sendJson(res, 400, { error: "Invalid progress payload" }));
+      return;
+    }
+
+    if (method === "POST" && pathname === "/api/export-error") {
+      void readSmallJsonBody(req)
+        .then((body) => {
+          const msg = typeof body.error === "string" ? body.error : "Unknown browser export error";
+          options.onExportError?.(msg);
+          sendJson(res, 200, { ok: true });
+        })
+        .catch(() => sendJson(res, 400, { error: "Invalid error payload" }));
       return;
     }
 

@@ -2,14 +2,20 @@
 
 # commit-cinema
 
-**零 FFmpeg、100% 本地离线、60fps 暗黑电影级 Git 仓库生长动画 CLI —— 专为人类 + AI 协作编程时代打造。**
+**零 FFmpeg、100% 本地离线、60fps 暗黑电影级 Git 架构演进与里程碑可视化 CLI —— 专为人类 + AI 协作编程时代打造。**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6.svg)](https://www.typescriptlang.org/)
-[![Status](https://img.shields.io/badge/Status-Active%20Development-orange.svg)](#路线图)
+[![Live Demo](https://img.shields.io/badge/在线体验-GitHub%20Pages-38BDF8.svg)](https://joey-zhou.github.io/commit-cinema/)
 
-[English](./README.md) | 简体中文
+[English](./README.md) | 简体中文 | [在线交互体验](https://joey-zhou.github.io/commit-cinema/)
+
+<br />
+
+![commit-cinema 实机导出演示](./docs/assets/demo.gif)
+
+*对公开仓库 `78/xiaozhi-esp32`（1,233 commits、72 个 Tag、56 条真实 Claude / Cursor / Copilot / Codex 协作提交）零 FFmpeg 直出的 15 秒循环动画。*
 
 </div>
 
@@ -17,44 +23,75 @@
 
 ## 为什么需要 `commit-cinema`？
 
-想把一整年的代码仓库演进做成震撼的动态视频，但现有工具各有硬伤：
+想把一整年的代码仓库演进做成有故事、有架构信息量的动态视频，但现有工具各有硬伤：
 
-| 工具类型 | 支持本地私有仓库 | 零 FFmpeg 依赖 | 60fps 电影级 WebGL | 人类 vs AI 协作双光束 | 16:9 & 9:16 一键直出 |
+| 工具类型 | 支持本地私有仓库 | 零 FFmpeg 依赖 | 可读架构与里程碑叙事 | 人类 vs AI 归因 | 16:9 & 9:16 直出 MP4/WebM/GIF |
 |---|:---:|:---:|:---:|:---:|:---:|
-| 传统 `Gource` | 支持 | 不支持 *（强依赖 FFmpeg + X11）* | 不支持 *（老旧 OpenGL 观感）* | 不支持 | 不支持 |
+| 传统 `Gource` | 支持 | 不支持 *（强依赖 FFmpeg + X11）* | 较弱 *（匿名粒子云）* | 不支持 | 不支持 |
 | 终端回放工具（`gitlogue` 等） | 支持 | 支持 | 不支持 *（仅终端打字机）* | 不支持 | 不支持 |
-| 在线 GitHub Wrapped / 3D 网页 | 不支持 *（仅公开仓库 API）* | 支持 | 部分支持 *（视平台而定）* | 不支持 | 部分支持 |
-| **`commit-cinema`** | **100% 本地离线** | **WebCodecs 原生编码** | **暗黑电影级 WebGL2** | **双色粒子光束** | **横竖屏直出** |
+| 在线 GitHub Wrapped / 3D 网页 | 不支持 *（仅公开仓库 API）* | 支持 | 部分支持 | 不支持 | 部分支持 |
+| **`commit-cinema`** | **100% 本地离线** | **WebCodecs 原生编码** | **分星区模块星图 + 波形里程碑轨** | **Claude / Codex / Cursor / Copilot 等** | **一键下载 + 无头 CLI 直出** |
 
-**`commit-cinema`** 直接在本地读取 `.git` 提交历史——私有代码永不离开本机——通过 WebGL2 渲染 60fps 暗黑电影级有机目录星云，并用截然不同的双色粒子光束呈现 **人类提交** 与 **AI 协作提交**（自动识别 `Co-Authored-By`、Claude Code、Codex、Cursor、OpenCode、Copilot 等标记）。
+**`commit-cinema`** 直接在本地流式读取 `.git` 提交历史——私有代码永不离开本机——通过 WebGL2 渲染 60fps **暗黑电影级模块化架构星图**：
+- **看得懂架构**：自动识别业务模块根并划分为清晰分离的星区星盘，画布内直接投影防重叠模块标签与左侧实时 Top 6 核心模块榜；
+- **看得见故事**：自动融合 Git Tags 与关键历史节点，提炼 `GENESIS`、`MODULE BORN`、`RELEASE`、`AI ERA BEGINS`、`MAJOR SURGE` 等章节聚光卡片（带目标模块激光引线）与底部实时演进波形轨；
+- **零 FFmpeg 直出**：浏览器端与无头 CLI 均通过 WebCodecs + 纯 JS 封装器直出 1080p60 MP4 / WebM 与循环 GIF。
 
 ---
 
 ## 快速开始
 
-> **当前状态**：项目正处于 v0.1 早期架构与核心引擎开发中，欢迎 Star / Watch 追踪首个 npm 正式版本。
+### 本地实时交互预览
 
 ```bash
-# 规划中的零配置 CLI 体验（v0.1.0 发布后）
+# 直接在任意本地 Git 仓库根目录启动 127.0.0.1 预览
 npx commit-cinema .
 
-# 一键导出 15 秒 60fps 竖屏（9:16）年度代码复盘视频
-npx commit-cinema . --since 2026-01-01 --aspect 9:16 --duration 15 --export ./2026-recap.mp4
-
-# 导出 16:9 宽屏暗黑电影预告片并开启人类/AI 双光束统计叠层
-npx commit-cinema /path/to/repo --aspect 16:9 --theme obsidian --ai-beams --export ./trailer.mp4
+# 从源码构建运行
+npm install && npm run build
+node dist/cli.js /path/to/your/repo
 ```
+
+### 零 FFmpeg 无头自动导出视频 / GIF
+
+```bash
+# 导出 15 秒 1080p60 横屏 MP4（H.264 Fast Start）
+npx commit-cinema . --duration 15 --aspect 16:9 --export ./recap-16x9.mp4
+
+# 导出 9:16 竖屏 1080x1920@60fps 视频（HUD 自动避让安全区）
+npx commit-cinema . --since 2026-01-01 --aspect 9:16 --duration 15 --export ./recap-9x16.mp4
+
+# 纯 JS 零 FFmpeg 直出 README 首屏循环 GIF
+npx commit-cinema . --duration 15 --aspect 16:9 --export ./demo.gif
+
+# 导出 VP9 WebM 或自定义 AI 归因正则
+npx commit-cinema /path/to/repo --theme cyber-amber --ai-pattern "my-ai-bot" --export ./reel.webm
+```
+
+### 常用 CLI 参数
+
+| 参数 | 说明 |
+|---|---|
+| `--since <date>` / `--until <date>` | 按时间区间过滤提交历史 |
+| `--max-commits <n>` | 仅可视化最新 `N` 条提交 |
+| `--ai-pattern <regex>` | 自定义 AI 归因正则（可重复传入） |
+| `--aspect <16:9 \| 9:16>` | 横屏或竖屏安全区画幅（默认 `16:9`） |
+| `--duration <sec>` | 目标播放时长，范围 `10–120` 秒（默认 `20`） |
+| `--theme <name>` | 暗黑主题：`obsidian` \| `cyber-amber` \| `nord-frost` |
+| `--export <file>` | 自动调用本机 Chrome/Edge 无头直出 `.mp4` / `.webm` / `.gif` |
+| `--no-headless` | 使用可见浏览器而非无头模式执行 `--export` |
+| `--no-watermark` | 隐藏右下角极简 `commit-cinema` 水印 |
+| `--json <file>` | 仅导出紧凑 `TimelinePayload` JSON 并退出 |
 
 ---
 
-## 规划核心特性
+## 核心特性
 
-- **零 FFmpeg 原生直出**：基于浏览器端硬件加速 **WebCodecs** + 轻量 MP4/WebM 封装器直接出片，告别繁琐的 FFmpeg 本地安装与编解码踩坑。
-- **100% 离线，私有仓无忧**：仅在 `127.0.0.1` 随机端口流式解析本地 `git log`，零遥测、无需任何 GitHub Token。
-- **人类 vs AI 协作双色光束**：自动解析 `Co-Authored-By`、Commit Trailer 及可配置规则，直观呈现 AI 时代人机协作的代码演进脉络。
-- **现代暗黑电影级 WebGL2 引擎**：力导向有机目录拓扑、泛光粒子轨迹、丝滑镜头运镜追踪、版本里程碑卡片与极简 HUD 仪表盘。
-- **原生 16:9 / 9:16 双画幅自适应**：同时适配宽屏展示（GitHub README / B站 / YouTube / X）与竖屏短视频（小红书 / 抖音 / Shorts），HUD 自动避让安全区。
-- **活动密度自适应压缩**：自动平滑长时间静默期，确保任意规模仓库（几十到上万次提交）都能在 15~60 秒内节奏紧凑地播完。
+- **零 FFmpeg 原生直出**：固定步长（`dt = 1/60s`）离屏步进合成，通过 **WebCodecs**（H.264 / VP9）+ `mp4-muxer` / `webm-muxer` 封装出片，并内置纯 JS 帧间透明差分 GIF 编码器，慢速 GPU 也绝不丢帧。
+- **100% 离线，私有仓无忧**：仅在 `127.0.0.1` 随机空闲端口流式解析本地 `git log -z`，零遥测、零外网字体 CDN、无需任何 GitHub Token。
+- **分星区模块星图与里程碑叙事**：自动展开主要业务模块星区、投影防重叠空间标签、高亮首个 AI 协作转折点与发版里程碑，并在画面底部内嵌 120 桶演进波形图。
+- **精准 Human vs AI 归因**：支持 `Co-Authored-By`、`Made-with`、`Generated-By`、AI 自主作者与显式生成声明，覆盖 Claude、Codex、Cursor、Copilot、OpenCode、Gemini/Jules、Devin、Aider、Windsurf/Codeium 及自定义正则。
+- **原生 16:9 / 9:16 双画幅与多主题**：自动弹簧阻尼镜头追踪与 HUD 安全区自适应，内置 `obsidian`、`cyber-amber`、`nord-frost` 三套暗黑电影主题。
 
 ---
 
@@ -62,11 +99,11 @@ npx commit-cinema /path/to/repo --aspect 16:9 --theme obsidian --ai-beams --expo
 
 ```mermaid
 flowchart LR
-    A["本地 .git 仓库"] -->|"流式 git log --numstat"| B["Node.js CLI 解析器\n(src/git/*)"]
-    B -->|"紧凑时间线 JSON\n(提交 + 人类/AI 归因 + Tags)"| C["本地临时服务\n(127.0.0.1 随机端口)"]
-    C -->|"WebSocket / HTTP"| D["WebGL2 电影渲染器\n(Vite + Instanced Shaders)"]
-    D -->|"60fps 帧流"| E["WebCodecs 编码器\n(H.264 / VP9)"]
-    E -->|"浏览器端封装\n(mp4-muxer / webm-muxer)"| F["MP4 / WebM / GIF\n(16:9 或 9:16)"]
+    A["本地 .git 仓库"] -->|"流式 git log -z"| B["Node.js CLI 解析器\n(src/git/* + src/timeline/*)"]
+    B -->|"紧凑时间线 JSON\n(提交 + 人类/AI + 故事里程碑)"| C["本地回环服务\n(127.0.0.1 随机端口)"]
+    C -->|"GET /api/timeline"| D["WebGL2 架构星图渲染器\n(Instanced 星区/节点/信号 + HUD)"]
+    D -->|"确定性 60fps 帧流"| E["WebCodecs / 纯 JS 编码器\n(H.264 / VP9 / GIF89a)"]
+    E -->|"下载或 POST /api/export"| F["MP4 / WebM / GIF\n(16:9 或 9:16)"]
 ```
 
 详细架构、渲染管线与零 FFmpeg 编码方案请参阅 [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)。
@@ -76,10 +113,10 @@ flowchart LR
 ## 路线图
 
 - [x] **M0**：项目骨架、架构设计规范与 CLI 契约
-- [ ] **M1**：高速流式 Git 日志解析器 + 人类/AI 归因引擎 + 紧凑时间线数据结构
-- [ ] **M2**：WebGL2 暗黑电影级力导向拓扑渲染器 + 双色泛光粒子光束 + 16:9/9:16 自适应 HUD
-- [ ] **M3**：零 FFmpeg WebCodecs MP4/WebM 导出器 + 无头 CLI 自动导出模式（`--export`）
-- [ ] **M4**：多套电影主题（`obsidian` / `cyber-amber` / `nord-frost`）、版本里程碑卡片与 `npx` v0.1.0 首发
+- [x] **M1**：高速流式 Git 日志解析器 + 人类/AI 归因引擎 + 非线性时间压缩与大仓目录折叠
+- [x] **M2**：WebGL2 暗黑分星区架构渲染器 + Kawase Bloom + 演进波形轨与 16:9/9:16 自适应 HUD
+- [x] **M3**：零 FFmpeg WebCodecs MP4/WebM 与纯 JS GIF 导出引擎 + 无头 CLI 自动导出（`--export`）+ GitHub Pages 静态体验页
+- [ ] **v0.1.0 正式发布**：发布至 npm registry 并持续扩充社区开源仓案例库
 
 ---
 

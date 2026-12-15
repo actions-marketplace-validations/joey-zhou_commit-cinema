@@ -1,0 +1,19 @@
+{
+  "defaultId": "xiaozhi-esp32",
+  "demos": [
+    {
+      "id": "xiaozhi-esp32",
+      "label": "xiaozhi-esp32",
+      "file": "xiaozhi-esp32.json",
+      "commits": 1233,
+      "aiCommits": 56
+    },
+    {
+      "id": "xiaozhi-esp32-server-java",
+      "label": "xiaozhi-server-java",
+      "file": "xiaozhi-esp32-server-java.json",
+      "commits": 646,
+      "aiCommits": 0
+    }
+  ]
+}

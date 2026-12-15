@@ -2,14 +2,20 @@
 
 # commit-cinema
 
-**Zero-FFmpeg, 100% local, 60fps dark-cinema Git repository growth visualizer — built for the Human + AI coding era.**
+**Zero-FFmpeg, 100% local, 60fps dark-cinema Git architecture & milestone visualizer — built for the Human + AI coding era.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6.svg)](https://www.typescriptlang.org/)
-[![Status](https://img.shields.io/badge/Status-Active%20Development-orange.svg)](#roadmap)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-38BDF8.svg)](https://joey-zhou.github.io/commit-cinema/)
 
-English | [简体中文](./README_CN.md)
+English | [简体中文](./README_CN.md) | [Try Live Demo](https://joey-zhou.github.io/commit-cinema/)
+
+<br />
+
+![commit-cinema showcase](./docs/assets/demo.gif)
+
+*15-second zero-FFmpeg export of `78/xiaozhi-esp32` (1,233 commits, 72 tags, 56 real Human + AI co-authored commits across Claude, Cursor, Copilot, and Codex).*
 
 </div>
 
@@ -19,42 +25,74 @@ English | [简体中文](./README_CN.md)
 
 Every year developers want to visualize how their codebase evolved — yet existing tools force painful trade-offs:
 
-| Tool | Local Private Repos | Zero FFmpeg | 60fps Cinematic WebGL | Human vs AI Co-Author Beams | 16:9 & 9:16 Direct MP4/WebM |
+| Tool | Local Private Repos | Zero FFmpeg | Legible Module Architecture | Human vs AI Attribution | 16:9 & 9:16 Direct MP4/WebM/GIF |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Classic `Gource` | Yes | No *(requires FFmpeg + X11)* | No *(legacy OpenGL look)* | No | No |
+| Classic `Gource` | Yes | No *(requires FFmpeg + X11)* | Limited *(anonymous dot cloud)* | No | No |
 | Terminal Replayers (`gitlogue`, etc.) | Yes | Yes | No *(TUI typing only)* | No | No |
 | Cloud GitHub Wrapped / 3D Web Apps | No *(public API only)* | Yes | Partial *(varies)* | No | Partial |
-| **`commit-cinema`** | **100% Offline** | **WebCodecs** | **Dark-Cinema WebGL2** | **Dual-Color Particle Beams** | **One-Click Export** |
+| **`commit-cinema`** | **100% Offline** | **WebCodecs Native** | **Modular Constellation + Storyline HUD** | **Claude / Codex / Cursor / Copilot / etc.** | **One-Click & Headless CLI** |
 
-**`commit-cinema`** reads your local `.git` history directly — private repos never leave your machine — and renders a dark-cinema, 60fps organic module galaxy where **human commits** and **AI-assisted commits** (`Co-Authored-By`, Claude Code, Codex, Cursor, OpenCode, Copilot, Gemini, etc.) illuminate your codebase in distinct particle beams.
+**`commit-cinema`** reads your local `.git` history directly — private repositories never leave your machine — and renders a dark-cinema, 60fps **modular architecture constellation** with:
+- Clear **spatial module zones & live labels** (auto-promoting key submodules under wrappers like `src/` or `main/`),
+- Curated **story milestones** (`GENESIS`, `MODULE BORN`, `RELEASE`, `AI ERA BEGINS`, `MAJOR SURGE`) with focus leader lines,
+- An embedded **history activity waveform & milestone track**, and
+- Hardware-accelerated **zero-FFmpeg 1080p60 MP4 / WebM / GIF export** via WebCodecs.
 
 ---
 
 ## Quick Start
 
-> **Note:** `commit-cinema` is currently in active initial development (v0.1 scaffold). Run locally from source or watch this repo for the first npm release.
+### Interactive Browser Preview
 
 ```bash
-# Planned zero-config CLI experience (once v0.1.0 is published)
+# Run directly on any local Git repository (opens 127.0.0.1 preview)
 npx commit-cinema .
 
-# Export a 15-second 60fps vertical reel (9:16) for year-end showcase
-npx commit-cinema . --since 2026-01-01 --aspect 9:16 --duration 15 --export ./2026-recap.mp4
-
-# Export a widescreen 16:9 trailer with custom theme & AI attribution overlay
-npx commit-cinema /path/to/repo --aspect 16:9 --theme obsidian --ai-beams --export ./trailer.mp4
+# Run from source
+npm install && npm run build
+node dist/cli.js /path/to/your/repo
 ```
+
+### Zero-FFmpeg Headless Video & GIF Export
+
+```bash
+# Export a 15-second 1080p60 widescreen MP4 (H.264, Fast Start)
+npx commit-cinema . --duration 15 --aspect 16:9 --export ./recap-16x9.mp4
+
+# Export a 9:16 vertical reel (1080x1920 @ 60fps) with portrait safe-zone HUD
+npx commit-cinema . --since 2026-01-01 --aspect 9:16 --duration 15 --export ./recap-9x16.mp4
+
+# Export a looping README showcase GIF (pure JS, zero FFmpeg)
+npx commit-cinema . --duration 15 --aspect 16:9 --export ./demo.gif
+
+# Export VP9 WebM or use custom AI attribution regexes
+npx commit-cinema /path/to/repo --theme cyber-amber --ai-pattern "my-ai-bot" --export ./reel.webm
+```
+
+### CLI Options
+
+| Flag | Description |
+|---|---|
+| `--since <date>` / `--until <date>` | Filter commit history date range |
+| `--max-commits <n>` | Limit visualization to the latest `N` commits |
+| `--ai-pattern <regex>` | Custom AI attribution regex (repeatable) |
+| `--aspect <16:9 \| 9:16>` | Landscape or vertical portrait safe-zone framing (default `16:9`) |
+| `--duration <sec>` | Target compressed duration in seconds, `10–120` (default `20`) |
+| `--theme <name>` | `obsidian` \| `cyber-amber` \| `nord-frost` |
+| `--export <file>` | Auto-export `.mp4`, `.webm`, or `.gif` via headless Chrome/Edge |
+| `--no-headless` | Open visible browser instead of headless mode for `--export` |
+| `--no-watermark` | Hide the minimal bottom-right `commit-cinema` watermark |
+| `--json <file>` | Export compact `TimelinePayload` JSON and exit |
 
 ---
 
-## Planned Features
+## Key Features
 
-- **Zero-FFmpeg Native Export**: Client-side hardware-accelerated encoding via Chromium **WebCodecs** + lightweight MP4/WebM muxing — no local FFmpeg binary needed.
-- **100% Offline & Private-Repo Safe**: Parses local `git log` streams on localhost only; zero telemetry, zero GitHub token required.
-- **Human vs. AI Dual-Beam Attribution**: Automatically detects AI co-authorship (`Co-Authored-By`, commit trailers, configurable regex patterns) and visualizes Human vs. AI contribution waves in real time.
-- **Modern Dark-Cinema WebGL2 Engine**: Force-directed organic directory topology, bloom glow shaders, smooth camera tracking, milestone release cards, and crisp HUD tickers.
-- **Dual Aspect Ratios Out of the Box**: Native **16:9** (landscape showcase / YouTube / X / GitHub README) and **9:16** (vertical reel / Shorts) framing with auto-safe-zone HUD layout.
-- **Deterministic Replay & Fast Scrubbing**: Smooth timeline scrubber, chapter markers for Git tags/releases, and configurable speed curves (linear or activity-compressed).
+- **Zero-FFmpeg Native Export**: Deterministic fixed-timestep (`dt = 1/60s`) offscreen rendering piped directly to Chromium **WebCodecs** (`VideoEncoder` H.264 / VP9) + `mp4-muxer` / `webm-muxer`, plus pure-JS frame-delta GIF encoding — zero frames dropped even on slow GPUs.
+- **100% Offline & Private-Repo Safe**: Streams local `git log -z` exclusively over loopback (`127.0.0.1` ephemeral port); zero telemetry, zero external fonts/CDNs, zero GitHub tokens.
+- **Modular Constellation + Storyline Narrative**: Automatically separates major architecture modules into clean labeled clusters, curates pivotal milestones (including the first AI commit turning point), and embeds an activity waveform with milestone flags directly in exported video frames.
+- **Human vs. AI Attribution Engine**: Detects `Co-Authored-By`, `Made-with`, `Generated-By`, autonomous agent authors, and explicit signatures across Claude, Codex, Cursor, Copilot, OpenCode, Gemini/Jules, Devin, Aider, Windsurf/Codeium, and custom patterns.
+- **Dual Aspect Ratios & Themes**: Native **16:9** and **9:16** framing with automatic camera & HUD safe-zone adaptation across `obsidian`, `cyber-amber`, and `nord-frost`.
 
 ---
 
@@ -62,11 +100,11 @@ npx commit-cinema /path/to/repo --aspect 16:9 --theme obsidian --ai-beams --expo
 
 ```mermaid
 flowchart LR
-    A["Local .git Repository"] -->|"streaming git log --numstat"| B["Node.js CLI Parser\n(src/git/*)"]
-    B -->|"Compact Timeline JSON\n(Commits + Human/AI Tags + Tags)"| C["Local Ephemeral Server\n(127.0.0.1 random port)"]
-    C -->|"WebSocket / HTTP"| D["WebGL2 Cinema Renderer\n(Vite + Instanced Shaders)"]
-    D -->|"60fps Canvas Frames"| E["WebCodecs Encoder\n(H.264 / VP9)"]
-    E -->|"In-Browser Muxer\n(mp4-muxer / webm-muxer)"| F["MP4 / WebM / GIF\n(16:9 or 9:16)"]
+    A["Local .git Repository"] -->|"streaming git log -z"| B["Node.js CLI Parser\n(src/git/* + src/timeline/*)"]
+    B -->|"Compact Timeline JSON\n(Commits + Human/AI + Story Events)"| C["Loopback Server\n(127.0.0.1 ephemeral port)"]
+    C -->|"GET /api/timeline"| D["WebGL2 Blueprint Renderer\n(Instanced Zones, Nodes, Signals + HUD)"]
+    D -->|"Deterministic 60fps Frames"| E["WebCodecs / Pure-JS Encoder\n(H.264 / VP9 / GIF89a)"]
+    E -->|"Download or POST /api/export"| F["MP4 / WebM / GIF\n(16:9 or 9:16)"]
 ```
 
 See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the full rendering pipeline, attribution heuristics, and zero-FFmpeg encoding design.
@@ -76,16 +114,12 @@ See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the full rendering pipeli
 ## Roadmap
 
 - [x] **M0**: Repository scaffold, architecture specification, CLI contract
-- [ ] **M1**: High-speed streaming Git log parser + Human/AI commit attribution + compact timeline schema
-- [ ] **M2**: WebGL2 dark-cinema force-directed renderer + bloom particle beams + 16:9 / 9:16 adaptive HUD
-- [ ] **M3**: Zero-FFmpeg WebCodecs MP4/WebM exporter + automated headless export mode (`--export`)
-- [ ] **M4**: Multi-theme presets (`obsidian`, `cyber-amber`, `nord-frost`), release milestone cards, and `npx` v0.1.0 release
+- [x] **M1**: High-speed streaming Git log parser + Human/AI attribution + non-linear timeline compressor & directory folding
+- [x] **M2**: WebGL2 dark-cinema modular constellation renderer + Kawase bloom + storyline waveform & 16:9/9:16 adaptive HUD
+- [x] **M3**: Zero-FFmpeg WebCodecs MP4/WebM & pure-JS GIF exporter + headless CLI auto-export (`--export`) + static GitHub Pages showcase
+- [ ] **v0.1.0 Public Launch**: Publish to npm registry and expand community showcase gallery
 
 ---
-
-## Contributing
-
-Issues, feature proposals, and pull requests are welcome once M1 lands. If you are excited about local-first developer storytelling tools, feel free to star and watch the repository!
 
 ## License
 

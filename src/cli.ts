@@ -9,6 +9,11 @@ import {
   resolveDefaultStaticDir,
   startDevServer,
 } from "./server/devServer.js";
+import {
+  findLocalChromiumBrowser,
+  launchHeadlessExportBrowser,
+  type HeadlessSession,
+} from "./server/headlessExport.js";
 import { buildRepositoryTimeline } from "./timeline/pipeline.js";
 import type { AspectRatio, CinemaTheme } from "./types.js";
 
@@ -27,6 +32,7 @@ export interface CinemaCliOptions {
   noWatermark: boolean;
   noOpen: boolean;
   noServe: boolean;
+  noHeadless: boolean;
   port: number;
 }
 
@@ -51,6 +57,7 @@ export function parseArgs(argv: string[]): CinemaCliOptions | null {
     noWatermark: false,
     noOpen: false,
     noServe: false,
+    noHeadless: false,
     port: 0,
   };
 
@@ -93,6 +100,8 @@ export function parseArgs(argv: string[]): CinemaCliOptions | null {
       opts.noOpen = true;
     } else if (arg === "--no-serve") {
       opts.noServe = true;
+    } else if (arg === "--no-headless") {
+      opts.noHeadless = true;
     } else if (!arg.startsWith("-")) {
       repoArg = arg;
     }
@@ -122,8 +131,9 @@ Options:
   --port <n>             Local preview port on 127.0.0.1 (default: random)
   --no-open              Start local preview server without launching browser
   --no-serve             Parse and print stats only without starting server
+  --no-headless          Open visible browser instead of headless Chrome/Edge for --export
   --json <file>          Write compact TimelinePayload JSON and exit
-  --export <file>        Save exported MP4/WebM from browser to local path
+  --export <file>        Export MP4, WebM, or GIF directly via WebCodecs (zero FFmpeg)
   -v, --version          Show version
   -h, --help             Show help
 `);
@@ -180,10 +190,29 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
       return;
     }
 
+    const isAutoExport = Boolean(opts.exportPath);
     let resolveExit!: () => void;
     const waitForShutdown = new Promise<void>((r) => {
       resolveExit = r;
     });
+
+    let headlessSession: HeadlessSession | null = null;
+    let exportWatchdog: NodeJS.Timeout | null = null;
+    let lastLoggedPercent = -10;
+    const exportStartMs = performance.now();
+
+    const finishAndClose = async (closeServerFn: () => Promise<void>): Promise<void> => {
+      if (exportWatchdog) {
+        clearTimeout(exportWatchdog);
+        exportWatchdog = null;
+      }
+      if (headlessSession) {
+        await headlessSession.cleanup();
+        headlessSession = null;
+      }
+      await closeServerFn();
+      resolveExit();
+    };
 
     const running = await startDevServer({
       timeline: payload,
@@ -195,11 +224,29 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
       staticDir,
       port: opts.port,
       exportPath: opts.exportPath,
-      // Auto-exit when the browser closes during interactive launches; stay alive under --no-open.
-      autoShutdownOnClose: !opts.noOpen,
-      onExportSaved: ({ path, bytes }) => {
+      // Auto-exit when the browser closes during interactive launches; stay alive under --no-open / auto-export.
+      autoShutdownOnClose: !opts.noOpen && !isAutoExport,
+      onExportProgress: ({ percent, frame, totalFrames }) => {
+        if (percent >= lastLoggedPercent + 10 || percent === 100) {
+          lastLoggedPercent = percent;
+          console.log(`[commit-cinema] Exporting: ${percent}% (${frame}/${totalFrames} frames)`);
+        }
+      },
+      onExportSaved: ({ path, bytes, codec, format }) => {
         const mb = (bytes / (1024 * 1024)).toFixed(2);
-        console.log(`[commit-cinema] Export saved to ${path} (${mb} MB).`);
+        const sec = ((performance.now() - exportStartMs) / 1000).toFixed(1);
+        const codecInfo = codec ? ` [${format ?? ""}/${codec}]` : "";
+        console.log(`[commit-cinema] Export saved to ${path} (${mb} MB${codecInfo}) in ${sec}s.`);
+        if (isAutoExport) {
+          void finishAndClose(running.close);
+        }
+      },
+      onExportError: (errMsg) => {
+        console.error(`[commit-cinema] Export failed: ${errMsg}`);
+        process.exitCode = 1;
+        if (isAutoExport) {
+          void finishAndClose(running.close);
+        }
       },
       onAutoShutdown: () => {
         console.log("[commit-cinema] Preview tab closed — shutting down cleanly.");
@@ -211,17 +258,46 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
       process.off("SIGINT", shutdownOnSignal);
       process.off("SIGTERM", shutdownOnSignal);
       console.log("\n[commit-cinema] Stopping local preview server…");
-      void running.close().then(() => resolveExit());
+      void finishAndClose(running.close);
     };
     process.on("SIGINT", shutdownOnSignal);
     process.on("SIGTERM", shutdownOnSignal);
 
-    console.log(
-      `[commit-cinema] Preview live at ${running.url} (${opts.aspect}, theme=${opts.theme}, loopback-only). Press Ctrl+C to stop.`,
-    );
+    if (isAutoExport) {
+      const exportUrl = `${running.url}/?autoExport=1`;
+      const localBrowser = opts.noHeadless ? null : findLocalChromiumBrowser();
 
-    if (!opts.noOpen) {
-      openInBrowser(running.url);
+      if (localBrowser && !opts.noOpen) {
+        console.log(
+          `[commit-cinema] Headless export started (${opts.aspect}, theme=${opts.theme}) via ${localBrowser}…`,
+        );
+        headlessSession = launchHeadlessExportBrowser(localBrowser, exportUrl);
+        headlessSession.child.once("error", (err) => {
+          console.error(`[commit-cinema] Failed to launch headless browser: ${err.message}`);
+          process.exitCode = 1;
+          void finishAndClose(running.close);
+        });
+        exportWatchdog = setTimeout(() => {
+          console.error("[commit-cinema] Headless export timed out after 180s.");
+          process.exitCode = 1;
+          void finishAndClose(running.close);
+        }, 180_000);
+        exportWatchdog.unref();
+      } else {
+        console.log(
+          `[commit-cinema] Auto-export ready at ${exportUrl} (${opts.aspect}, theme=${opts.theme}).`,
+        );
+        if (!opts.noOpen) {
+          openInBrowser(exportUrl);
+        }
+      }
+    } else {
+      console.log(
+        `[commit-cinema] Preview live at ${running.url} (${opts.aspect}, theme=${opts.theme}, loopback-only). Press Ctrl+C to stop.`,
+      );
+      if (!opts.noOpen) {
+        openInBrowser(running.url);
+      }
     }
 
     await waitForShutdown;

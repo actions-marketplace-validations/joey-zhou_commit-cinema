@@ -13,8 +13,19 @@
           <canvas id="hud-canvas"></canvas>
           <div id="status-overlay" class="hidden">
             <div class="status-card">
-              <div class="status-spinner"></div>
-              <div id="status-text">Loading repository timeline…</div>
+              <div class="status-top">
+                <div class="status-spinner"></div>
+                <div id="status-text">Loading repository timeline…</div>
+              </div>
+              <div id="export-progress-wrap" class="hidden">
+                <div class="progress-track">
+                  <div id="export-progress-fill"></div>
+                </div>
+                <div class="progress-footer">
+                  <span id="export-progress-detail" class="mono-readout">0%</span>
+                  <button id="btn-cancel-export" class="seg-btn">Cancel</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -35,26 +46,37 @@
         </div>
 
         <div class="actions-row">
-          <div class="control-group" role="group" aria-label="Aspect ratio">
-            <button class="seg-btn active" data-aspect-btn="16:9">16:9</button>
-            <button class="seg-btn" data-aspect-btn="9:16">9:16</button>
+          <div class="left-controls">
+            <div id="demo-switcher" class="control-group hidden" role="group" aria-label="Demo repository"></div>
+
+            <div class="control-group" role="group" aria-label="Aspect ratio">
+              <button class="seg-btn active" data-aspect-btn="16:9">16:9</button>
+              <button class="seg-btn" data-aspect-btn="9:16">9:16</button>
+            </div>
+
+            <div class="control-group" role="group" aria-label="Theme">
+              <button class="seg-btn active" data-theme-btn="obsidian">Obsidian</button>
+              <button class="seg-btn" data-theme-btn="cyber-amber">Cyber Amber</button>
+              <button class="seg-btn" data-theme-btn="nord-frost">Nord Frost</button>
+            </div>
+
+            <div class="control-group" role="group" aria-label="Speed">
+              <button class="seg-btn" data-speed-btn="0.5">0.5×</button>
+              <button class="seg-btn active" data-speed-btn="1">1×</button>
+              <button class="seg-btn" data-speed-btn="2">2×</button>
+            </div>
           </div>
 
-          <div class="control-group" role="group" aria-label="Theme">
-            <button class="seg-btn active" data-theme-btn="obsidian">Obsidian</button>
-            <button class="seg-btn" data-theme-btn="cyber-amber">Cyber Amber</button>
-            <button class="seg-btn" data-theme-btn="nord-frost">Nord Frost</button>
+          <div class="export-controls">
+            <div class="control-group" role="group" aria-label="Export format">
+              <button class="seg-btn active" data-format-btn="mp4">MP4</button>
+              <button class="seg-btn" data-format-btn="webm">WebM</button>
+              <button class="seg-btn" data-format-btn="gif">GIF</button>
+            </div>
+            <button id="btn-export" class="primary-btn" title="Export via zero-FFmpeg WebCodecs">
+              Export MP4
+            </button>
           </div>
-
-          <div class="control-group" role="group" aria-label="Speed">
-            <button class="seg-btn" data-speed-btn="0.5">0.5×</button>
-            <button class="seg-btn active" data-speed-btn="1">1×</button>
-            <button class="seg-btn" data-speed-btn="2">2×</button>
-          </div>
-
-          <button id="btn-export" class="primary-btn" title="Export 60fps MP4 / WebM">
-            Export MP4 / WebM
-          </button>
         </div>
       </div>
     </div>
