@@ -171,6 +171,21 @@ describe("Human vs AI Attribution Engine", () => {
         authorEmail: "29139614+renovate[bot]@users.noreply.github.com",
         subject: "chore(deps): update typescript",
       }),
+      makeCommit({
+        authorName: "Eric Traut",
+        authorEmail: "etraut@openai.com",
+        subject: "fix(codex-rs): tighten sandbox check",
+      }),
+      makeCommit({
+        authorName: "Alice Researcher",
+        authorEmail: "alice@anthropic.com",
+        subject: "docs: clarify API rate limits",
+      }),
+      makeCommit({
+        authorName: "Bob Engineer",
+        authorEmail: "bob@cursor.com",
+        subject: "perf: reduce editor latency",
+      }),
     ];
 
     for (const commit of humanCommits) {

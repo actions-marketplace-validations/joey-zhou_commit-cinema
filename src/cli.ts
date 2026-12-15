@@ -29,6 +29,7 @@ export interface CinemaCliOptions {
   exportPath?: string;
   jsonOutputPath?: string;
   lineStats: LineStatsMode;
+  detectRenames: boolean;
   noWatermark: boolean;
   noOpen: boolean;
   noServe: boolean;
@@ -54,6 +55,7 @@ export function parseArgs(argv: string[]): CinemaCliOptions | null {
     durationSec: 20,
     theme: "obsidian",
     lineStats: "auto",
+    detectRenames: true,
     noWatermark: false,
     noOpen: false,
     noServe: false,
@@ -94,6 +96,8 @@ export function parseArgs(argv: string[]): CinemaCliOptions | null {
       opts.lineStats = "always";
     } else if (arg === "--no-line-stats") {
       opts.lineStats = "never";
+    } else if (arg === "--no-renames") {
+      opts.detectRenames = false;
     } else if (arg === "--no-watermark") {
       opts.noWatermark = true;
     } else if (arg === "--no-open") {
@@ -151,6 +155,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
       customPatterns: opts.aiPatterns,
       durationSec: opts.durationSec,
       lineStats: opts.lineStats,
+      detectRenames: opts.detectRenames,
     });
 
     const { payload, elapsedMs, usedLineStats } = result;

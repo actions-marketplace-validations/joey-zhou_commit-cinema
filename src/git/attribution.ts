@@ -18,20 +18,21 @@ interface AiToolMatcher {
 const AI_TOOL_MATCHERS: readonly AiToolMatcher[] = [
   {
     tool: "Claude",
-    emailRe: /(?:@anthropic\.com\b|@claude\.ai\b|\bclaude(?:[-._]code)?@)/i,
+    // Only match explicit agent/noreply addresses so human @anthropic.com employees stay "human".
+    emailRe: /(?:^(?:noreply|claude(?:[-._]code)?|bot)@anthropic\.com$|^(?:noreply|claude)@claude\.ai$|\bclaude(?:[-._]code)?@)/i,
     // Anchor strict Claude agent names so human names like "Claude Dupont" do not false-positive.
     nameRe: /^(?:claude(?:\s+(?:code|ai|bot|agent|opus|sonnet|haiku|\d[\w.-]*))?|claude[-_](?:code|bot|agent)|claude\[bot\]|anthropic\s+claude)$/i,
     signatureRe: /\bgenerated\s+(?:with|by)\s+\[?claude(?:\s+code)?\]?/i,
   },
   {
     tool: "Codex",
-    emailRe: /(?:@openai\.com\b|\bcodex@|chatgpt-codex-connector)/i,
+    emailRe: /(?:^(?:noreply|codex|openai[-._]?codex|bot)@openai\.com$|\bcodex@|chatgpt-codex-connector)/i,
     nameRe: /^(?:(?:openai\s+)?codex(?:\s+(?:cli|agent|ai))?|openai-codex|codex\[bot\]|chatgpt-codex-connector\[bot\])$/i,
     signatureRe: /\bgenerated\s+(?:with|by)\s+\[?(?:openai\s+)?codex\]?/i,
   },
   {
     tool: "Cursor",
-    emailRe: /(?:@cursor\.(?:com|sh)\b|\bcursor[-_]?agent@)/i,
+    emailRe: /(?:^(?:noreply|cursor(?:[-._]?agent)?|bot)@cursor\.(?:com|sh)$|\bcursor[-_]?agent@)/i,
     nameRe: /^(?:cursor(?:\s+(?:agent|ai|composer|bot))?|cursoragent|cursor\[bot\])$/i,
     signatureRe: /\bgenerated\s+(?:with|by)\s+\[?cursor(?:\s+agent)?\]?/i,
   },
@@ -43,32 +44,32 @@ const AI_TOOL_MATCHERS: readonly AiToolMatcher[] = [
   },
   {
     tool: "OpenCode",
-    emailRe: /(?:@opencode\.ai\b|\bopencode@)/i,
+    emailRe: /(?:^(?:noreply|agent|opencode|bot)@opencode\.ai$|\bopencode@)/i,
     nameRe: /^(?:opencode(?:\s+(?:ai|cli|agent))?|opencode\[bot\])$/i,
     signatureRe: /\bgenerated\s+(?:with|by)\s+\[?opencode\]?/i,
   },
   {
     tool: "Gemini",
-    emailRe: /(?:gemini(?:[-_](?:cli|code-assist))?@|@gemini\.google\.com\b|google-labs-jules|jules@google\.com)/i,
+    emailRe: /(?:gemini(?:[-_](?:cli|code-assist))?@|^(?:noreply|gemini|bot)@gemini\.google\.com$|google-labs-jules|jules@google\.com)/i,
     nameRe: /^(?:gemini(?:\s+(?:code\s*assist|cli|ai|pro|flash|\d[\w.-]*))?|gemini-code-assist(?:\[bot\])?|google-labs-jules(?:\[bot\])?|jules(?:\[bot\])?)$/i,
     signatureRe: /\bgenerated\s+(?:with|by)\s+\[?gemini(?:\s+(?:cli|code\s*assist))?\]?/i,
   },
   {
     tool: "Devin",
-    emailRe: /(?:@devin\.ai\b|@cognition\.ai\b|devin-ai-integration)/i,
+    emailRe: /(?:^(?:noreply|devin|bot)@(?:devin|cognition)\.ai$|devin-ai-integration)/i,
     // Avoid matching human authors named "Devin Smith".
     nameRe: /^(?:devin(?:\s+ai)?|devin-ai-integration(?:\[bot\])?|devin\[bot\])$/i,
     signatureRe: /\bgenerated\s+(?:with|by)\s+\[?devin(?:\s+ai)?\]?/i,
   },
   {
     tool: "Aider",
-    emailRe: /(?:@aider\.chat\b|\baider@)/i,
+    emailRe: /(?:^(?:noreply|aider|bot)@aider\.chat$|\baider@)/i,
     nameRe: /^(?:aider(?:\s*\([^)]+\)|\s+ai)?|aider\[bot\])$/i,
     signatureRe: /\bgenerated\s+(?:with|by)\s+\[?aider\]?/i,
   },
   {
     tool: "Windsurf",
-    emailRe: /(?:@codeium\.com\b|@windsurf\.(?:ai|com)\b|\b(?:windsurf|cascade)@)/i,
+    emailRe: /(?:^(?:noreply|windsurf|cascade|codeium|bot)@(?:codeium\.com|windsurf\.(?:ai|com))$|\b(?:windsurf|cascade)@)/i,
     nameRe: /^(?:windsurf(?:\s+(?:cascade|ai|agent))?|codeium(?:\s+ai)?|windsurf\[bot\])$/i,
     signatureRe: /\bgenerated\s+(?:with|by)\s+\[?(?:windsurf|codeium)\]?/i,
   },
@@ -80,12 +81,12 @@ const AI_TOOL_MATCHERS: readonly AiToolMatcher[] = [
   },
   {
     tool: "Droid",
-    emailRe: /(?:@factory\.ai\b|factory-droid)/i,
+    emailRe: /(?:^(?:noreply|droid|factory[-._]?droid|bot)@factory\.ai$|factory-droid)/i,
     nameRe: /^(?:factory-droid(?:\[bot\])?|droid(?:\[bot\])?)$/i,
   },
   {
     tool: "Amp",
-    emailRe: /(?:@ampcode\.com\b|\bamp@sourcegraph\.com\b)/i,
+    emailRe: /(?:^(?:noreply|amp|bot)@ampcode\.com$|\bamp@sourcegraph\.com$)/i,
     nameRe: /^(?:amp(?:\s+agent)?|amp\[bot\])$/i,
   },
   {
