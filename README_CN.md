@@ -25,7 +25,7 @@
 
 想把一整年的代码仓库演进做成有故事、有架构信息量的动态视频，但现有工具各有硬伤：
 
-| 工具类型 | 支持本地私有仓库 | 零 FFmpeg 依赖 | 可读架构与里程碑叙事 | 人类 vs AI 归因 | 16:9 & 9:16 直出 MP4/WebM/GIF |
+| 工具类型 | 支持本地私有仓库 | 零 FFmpeg 依赖 | 可读架构与里程碑叙事 | 人类 vs AI 归因 | 16:9 & 9:16 MP4 / WebM / GIF / PNG |
 |---|:---:|:---:|:---:|:---:|:---:|
 | 传统 `Gource` | 支持 | 不支持 *（强依赖 FFmpeg + X11）* | 较弱 *（匿名粒子云）* | 不支持 | 不支持 |
 | 终端回放工具（`gitlogue` 等） | 支持 | 支持 | 不支持 *（仅终端打字机）* | 不支持 | 不支持 |
@@ -35,7 +35,7 @@
 **`commit-cinema`** 直接在本地流式读取 `.git` 提交历史——私有代码永不离开本机——通过 WebGL2 渲染 60fps **暗黑电影级模块化架构星图**：
 - **看得懂架构**：自动识别业务模块根并划分为清晰分离的星区星盘，画布内直接投影防重叠模块标签与左侧实时 Top 6 核心模块榜；
 - **看得见故事**：自动融合 Git Tags 与关键历史节点，提炼 `GENESIS`、`MODULE BORN`、`RELEASE`、`AI ERA BEGINS`、`MAJOR SURGE` 等章节聚光卡片（带目标模块激光引线）与底部实时演进波形轨；
-- **零 FFmpeg 直出**：浏览器端与无头 CLI 均通过 WebCodecs + 纯 JS 封装器直出 1080p60 MP4 / WebM 与循环 GIF。
+- **零 FFmpeg 直出**：浏览器端与无头 CLI 均通过 WebCodecs + 纯 JS 封装器直出 1080p60 MP4 / WebM、循环 GIF，以及一键导出年度代码复盘 PNG 海报。
 
 ---
 
@@ -53,7 +53,7 @@ cd commit-cinema && npm install && npm run build
 node dist/cli.js /path/to/your/repo
 ```
 
-### 零 FFmpeg 无头自动导出视频 / GIF
+### 零 FFmpeg 无头自动导出视频 / GIF / 年度海报
 
 ```bash
 # 导出 15 秒 1080p60 横屏 MP4（H.264 Fast Start）
@@ -64,6 +64,9 @@ npx github:joey-zhou/commit-cinema . --since 2026-01-01 --aspect 9:16 --duration
 
 # 纯 JS 零 FFmpeg 直出 README 首屏循环 GIF
 npx github:joey-zhou/commit-cinema . --duration 15 --aspect 16:9 --export ./demo.gif
+
+# 一键导出暗黑电影风「年度代码复盘 PNG 海报」（支持 16:9 与 9:16）
+npx github:joey-zhou/commit-cinema . --since 2026-01-01 --aspect 16:9 --export ./recap-poster.png
 
 # 导出 VP9 WebM 或自定义 AI 归因正则
 npx github:joey-zhou/commit-cinema /path/to/repo --theme cyber-amber --ai-pattern "my-ai-bot" --export ./reel.webm
@@ -79,10 +82,18 @@ npx github:joey-zhou/commit-cinema /path/to/repo --theme cyber-amber --ai-patter
 | `--aspect <16:9 \| 9:16>` | 横屏或竖屏安全区画幅（默认 `16:9`） |
 | `--duration <sec>` | 目标播放时长，范围 `10–120` 秒（默认 `20`） |
 | `--theme <name>` | 暗黑主题：`obsidian` \| `cyber-amber` \| `nord-frost` |
-| `--export <file>` | 自动调用本机 Chrome/Edge 无头直出 `.mp4` / `.webm` / `.gif` |
+| `--export <file>` | 自动调用本机 Chrome/Edge 无头直出 `.mp4` / `.webm` / `.gif` / `.png` |
 | `--no-headless` | 使用可见浏览器而非无头模式执行 `--export` |
 | `--no-watermark` | 隐藏右下角极简 `commit-cinema` 水印 |
 | `--json <file>` | 仅导出紧凑 `TimelinePayload` JSON 并退出 |
+
+---
+
+## 年度代码复盘 PNG 海报
+
+除了动态视频，也支持直接点击控制条的 **PNG** 按钮或传入 `--export ./poster.png`，100% 本地离线生成高清暗黑年度战报海报（16:9 `1600×900` 或 9:16 `1080×1920`，涵盖核心 KPI、人类 vs AI 协作占比、Top 6 模块与里程碑波形轨）：
+
+![commit-cinema 年度代码复盘海报](./docs/assets/poster.png)
 
 ---
 
@@ -118,6 +129,7 @@ flowchart LR
 - [x] **M2**：WebGL2 暗黑分星区架构渲染器 + Kawase Bloom + 演进波形轨与 16:9/9:16 自适应 HUD
 - [x] **M3**：零 FFmpeg WebCodecs MP4/WebM 与纯 JS GIF 导出引擎 + 无头 CLI 自动导出（`--export`）+ GitHub Pages 静态体验页
 - [x] **v0.1.0 GitHub 首发**：公开仓库、在线体验页与零配置 `npx github:joey-zhou/commit-cinema`
+- [x] **v0.2 年度复盘海报与拖拽回放**：新增 16:9 / 9:16 年度总结 PNG 海报导出与在线页面拖入 `--json` 本地回放
 - [ ] **社区生态拓展**：可选 npm 镜像同步与更多顶流开源仓案例库
 
 ---

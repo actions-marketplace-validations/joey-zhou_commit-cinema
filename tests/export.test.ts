@@ -12,12 +12,15 @@ describe("Zero-FFmpeg Exporter & Headless Browser Discovery", () => {
     expect(inferExportFormat("demo.mp4")).toBe("mp4");
     expect(inferExportFormat("REEL.WEBM")).toBe("webm");
     expect(inferExportFormat("./docs/assets/demo.gif")).toBe("gif");
+    expect(inferExportFormat("./recap-poster.png")).toBe("png");
     expect(inferExportFormat(undefined)).toBe("mp4");
 
     expect(getExportDimensions("16:9", "mp4")).toEqual({ width: 1920, height: 1080 });
     expect(getExportDimensions("9:16", "mp4")).toEqual({ width: 1080, height: 1920 });
     expect(getExportDimensions("16:9", "gif")).toEqual({ width: 680, height: 382 });
     expect(getExportDimensions("9:16", "gif")).toEqual({ width: 382, height: 680 });
+    expect(getExportDimensions("16:9", "png")).toEqual({ width: 1600, height: 900 });
+    expect(getExportDimensions("9:16", "png")).toEqual({ width: 1080, height: 1920 });
 
     // Odd custom dimensions must round up to even integers required by YUV420 encoders.
     expect(getExportDimensions("16:9", "mp4", { width: 1281, height: 721 })).toEqual({

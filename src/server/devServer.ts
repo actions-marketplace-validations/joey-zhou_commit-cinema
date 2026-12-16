@@ -92,10 +92,11 @@ function safeResolveStaticFile(staticRoot: string, urlPathname: string): string 
   return candidate;
 }
 
-function inferServerExportFormat(filePath: string): "mp4" | "webm" | "gif" {
+function inferServerExportFormat(filePath: string): "mp4" | "webm" | "gif" | "png" {
   const ext = extname(filePath).toLowerCase();
   if (ext === ".webm") return "webm";
   if (ext === ".gif") return "gif";
+  if (ext === ".png") return "png";
   return "mp4";
 }
 

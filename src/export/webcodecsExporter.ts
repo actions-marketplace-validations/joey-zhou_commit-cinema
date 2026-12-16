@@ -5,8 +5,9 @@ import { CinemaHudRenderer } from "../renderer/hud.js";
 import { CinemaSimulation } from "../renderer/layout.js";
 import { WebGLCinemaEngine } from "../renderer/webglEngine.js";
 import type { AspectRatio, CinemaTheme, TimelinePayload } from "../types.js";
+import { exportSummaryPosterPng } from "./posterExporter.js";
 
-export type ExportFormat = "mp4" | "webm" | "gif";
+export type ExportFormat = "mp4" | "webm" | "gif" | "png";
 
 export interface ExportDimensions {
   width: number;
@@ -64,6 +65,7 @@ export function inferExportFormat(filename?: string): ExportFormat {
   const lower = filename.trim().toLowerCase();
   if (lower.endsWith(".webm")) return "webm";
   if (lower.endsWith(".gif")) return "gif";
+  if (lower.endsWith(".png")) return "png";
   return "mp4";
 }
 
@@ -89,6 +91,9 @@ export function getExportDimensions(
   if (format === "gif") {
     // 680x382 keeps 12-15s dark-cinema loops sharp while staying under GitHub's 5MB Camo proxy limit.
     return aspect === "9:16" ? { width: 382, height: 680 } : { width: 680, height: 382 };
+  }
+  if (format === "png") {
+    return aspect === "9:16" ? { width: 1080, height: 1920 } : { width: 1600, height: 900 };
   }
   return aspect === "9:16" ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 };
 }
@@ -621,6 +626,29 @@ async function exportAsLoopingGif(options: ExportVideoOptions): Promise<ExportVi
 }
 
 export async function exportTimelineVideo(options: ExportVideoOptions): Promise<ExportVideoResult> {
+  if (options.format === "png") {
+    const t0 = performance.now();
+    options.onProgress?.({ phase: "preparing", frame: 0, totalFrames: 1, percent: 25 });
+    const poster = await exportSummaryPosterPng({
+      timeline: options.timeline,
+      aspect: options.aspect,
+      theme: options.theme,
+      noWatermark: options.noWatermark,
+    });
+    options.onProgress?.({ phase: "done", frame: 1, totalFrames: 1, percent: 100 });
+    return {
+      format: "png",
+      mimeType: "image/png",
+      extension: "png",
+      codec: "png",
+      width: poster.width,
+      height: poster.height,
+      fps: 1,
+      totalFrames: 1,
+      buffer: poster.buffer,
+      elapsedMs: Number((performance.now() - t0).toFixed(1)),
+    };
+  }
   if (options.format === "gif") {
     return exportAsLoopingGif(options);
   }

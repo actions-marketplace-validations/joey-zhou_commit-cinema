@@ -25,7 +25,7 @@ English | [简体中文](./README_CN.md) | [Try Live Demo](https://joey-zhou.git
 
 Every year developers want to visualize how their codebase evolved — yet existing tools force painful trade-offs:
 
-| Tool | Local Private Repos | Zero FFmpeg | Legible Module Architecture | Human vs AI Attribution | 16:9 & 9:16 Direct MP4/WebM/GIF |
+| Tool | Local Private Repos | Zero FFmpeg | Legible Module Architecture | Human vs AI Attribution | 16:9 & 9:16 MP4 / WebM / GIF / PNG |
 |---|:---:|:---:|:---:|:---:|:---:|
 | Classic `Gource` | Yes | No *(requires FFmpeg + X11)* | Limited *(anonymous dot cloud)* | No | No |
 | Terminal Replayers (`gitlogue`, etc.) | Yes | Yes | No *(TUI typing only)* | No | No |
@@ -36,7 +36,7 @@ Every year developers want to visualize how their codebase evolved — yet exist
 - Clear **spatial module zones & live labels** (auto-promoting key submodules under wrappers like `src/` or `main/`),
 - Curated **story milestones** (`GENESIS`, `MODULE BORN`, `RELEASE`, `AI ERA BEGINS`, `MAJOR SURGE`) with focus leader lines,
 - An embedded **history activity waveform & milestone track**, and
-- Hardware-accelerated **zero-FFmpeg 1080p60 MP4 / WebM / GIF export** via WebCodecs.
+- Hardware-accelerated **zero-FFmpeg 1080p60 MP4 / WebM / GIF video** plus **Year-in-Code PNG summary poster** export via WebCodecs & Canvas.
 
 ---
 
@@ -54,7 +54,7 @@ cd commit-cinema && npm install && npm run build
 node dist/cli.js /path/to/your/repo
 ```
 
-### Zero-FFmpeg Headless Video & GIF Export
+### Zero-FFmpeg Headless Video, GIF & Poster Export
 
 ```bash
 # Export a 15-second 1080p60 widescreen MP4 (H.264, Fast Start)
@@ -65,6 +65,9 @@ npx github:joey-zhou/commit-cinema . --since 2026-01-01 --aspect 9:16 --duration
 
 # Export a looping README showcase GIF (pure JS, zero FFmpeg)
 npx github:joey-zhou/commit-cinema . --duration 15 --aspect 16:9 --export ./demo.gif
+
+# Export a crisp Year-in-Code summary poster PNG (16:9 or 9:16)
+npx github:joey-zhou/commit-cinema . --since 2026-01-01 --aspect 16:9 --export ./recap-poster.png
 
 # Export VP9 WebM or use custom AI attribution regexes
 npx github:joey-zhou/commit-cinema /path/to/repo --theme cyber-amber --ai-pattern "my-ai-bot" --export ./reel.webm
@@ -80,10 +83,18 @@ npx github:joey-zhou/commit-cinema /path/to/repo --theme cyber-amber --ai-patter
 | `--aspect <16:9 \| 9:16>` | Landscape or vertical portrait safe-zone framing (default `16:9`) |
 | `--duration <sec>` | Target compressed duration in seconds, `10–120` (default `20`) |
 | `--theme <name>` | `obsidian` \| `cyber-amber` \| `nord-frost` |
-| `--export <file>` | Auto-export `.mp4`, `.webm`, or `.gif` via headless Chrome/Edge |
+| `--export <file>` | Auto-export `.mp4`, `.webm`, `.gif`, or `.png` via headless Chrome/Edge |
 | `--no-headless` | Open visible browser instead of headless mode for `--export` |
 | `--no-watermark` | Hide the minimal bottom-right `commit-cinema` watermark |
 | `--json <file>` | Export compact `TimelinePayload` JSON and exit |
+
+---
+
+## Year-in-Code Summary Poster
+
+Prefer a single high-resolution recap image for release notes, year-end reviews, or social posts? Click **PNG** in the preview bar or pass `--export ./poster.png` to generate a dark-cinema codebase report (16:9 `1600x900` or 9:16 `1080x1920`) completely offline:
+
+![commit-cinema Year-in-Code summary poster](./docs/assets/poster.png)
 
 ---
 
@@ -119,6 +130,7 @@ See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the full rendering pipeli
 - [x] **M2**: WebGL2 dark-cinema modular constellation renderer + Kawase bloom + storyline waveform & 16:9/9:16 adaptive HUD
 - [x] **M3**: Zero-FFmpeg WebCodecs MP4/WebM & pure-JS GIF exporter + headless CLI auto-export (`--export`) + static GitHub Pages showcase
 - [x] **v0.1.0 GitHub Launch**: Public release with live GitHub Pages demo and zero-config `npx github:joey-zhou/commit-cinema`
+- [x] **v0.2 Summary Poster & Online JSON Loader**: One-click 16:9 / 9:16 Year-in-Code PNG poster export and browser drag-and-drop `--json` replay
 - [ ] **Community Expansion**: Optional npm registry mirror & expanded showcase gallery
 
 ---

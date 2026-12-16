@@ -128,7 +128,7 @@ export interface CinemaViewConfig {
   /** True when CLI launched with --export <path> so browser can POST final video bytes back to loopback server. */
   serverExportEnabled: boolean;
   serverExportFilename?: string;
-  serverExportFormat?: "mp4" | "webm" | "gif";
+  serverExportFormat?: "mp4" | "webm" | "gif" | "png";
 }
 
 export type StoryEventKind =

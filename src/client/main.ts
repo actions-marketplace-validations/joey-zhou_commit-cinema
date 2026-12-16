@@ -469,7 +469,7 @@ class CinemaApp {
       btn.addEventListener("click", () => {
         if (this.isExporting) return;
         const val = btn.dataset.formatBtn;
-        if (val === "mp4" || val === "webm" || val === "gif") {
+        if (val === "mp4" || val === "webm" || val === "gif" || val === "png") {
           this.applyFormat(val);
         }
       });
