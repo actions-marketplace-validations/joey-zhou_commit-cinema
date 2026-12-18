@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm run test
+      - name: Build CLI, client, and GitHub Pages bundle
+        run: npm run build && npm run build:pages
+
+  action-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+      - name: Export 16:9 PNG summary poster via local composite action
+        id: poster
+        uses: ./
+        with:
+          output: /tmp/ci-poster.png
+          aspect: "16:9"
+          theme: obsidian
+      - name: Export 10s GIF via local composite action
+        id: gif
+        uses: ./
+        with:
+          output: /tmp/ci-demo.gif
+          aspect: "16:9"
+          duration: "10"
+          theme: obsidian
+      - name: Verify exported PNG and GIF binary signatures
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const png = fs.readFileSync(process.env.PNG_PATH);
+            const gif = fs.readFileSync(process.env.GIF_PATH);
+            if (png.length < 10000 || png[0] !== 0x89 || png.toString("ascii", 1, 4) !== "PNG") {
+              throw new Error("Invalid PNG output: " + png.length + " bytes");
+            }
+            if (gif.length < 10000 || gif.toString("ascii", 0, 6) !== "GIF89a") {
+              throw new Error("Invalid GIF output: " + gif.length + " bytes");
+            }
+            console.log(`CI smoke verified: PNG=${png.length}B, GIF=${gif.length}B, commits=${process.env.COMMITS}, ai=${process.env.AI_RATIO}`);
+          '
+        env:
+          PNG_PATH: ${{ steps.poster.outputs.output-path }}
+          GIF_PATH: ${{ steps.gif.outputs.output-path }}
+          COMMITS: ${{ steps.poster.outputs.commits }}
+          AI_RATIO: ${{ steps.poster.outputs.ai-ratio }}

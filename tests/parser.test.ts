@@ -277,8 +277,38 @@ describe("GitLogStreamParser & parseTrailers", () => {
       expect(sinceFeb.commits.map((c) => c.subject)).toEqual([
         "chore: empty checkpoint",
       ]);
+
+      // Verify --branch and --author filters on a second branch with a distinct author.
+      git(["checkout", "-b", "feature/personal"]);
+      git(["config", "user.name", "Alice Chen"]);
+      git(["config", "user.email", "alice@example.com"]);
+      writeFileSync(join(repoDir, "src", "feature.ts"), "export const f = true;\n");
+      git(["add", "."]);
+      git(["commit", "-m", "feat: add personal feature"], "2026-04-01T10:00:00Z");
+      git(["checkout", "main"]);
+
+      const branchOnly = await parseGitRepository(repoDir, {
+        branch: "feature/personal",
+      });
+      expect(branchOnly.commits).toHaveLength(4);
+      expect(branchOnly.commits[3].subject).toBe("feat: add personal feature");
+
+      const aliceOnly = await parseGitRepository(repoDir, {
+        branch: "feature/personal",
+        author: "alice@example",
+      });
+      expect(aliceOnly.commits.map((c) => c.subject)).toEqual([
+        "feat: add personal feature",
+      ]);
+
+      await expect(
+        parseGitRepository(repoDir, { branch: "nonexistent-branch" }),
+      ).rejects.toThrow("Unknown Git branch or ref");
+      await expect(
+        parseGitRepository(repoDir, { branch: "--all" }),
+      ).rejects.toThrow("Invalid Git branch/ref");
     } finally {
-      rmSync(repoDir, { recursive: true, force: true });
+      rmSync(repoDir, { recursive: true, force: true, maxRetries: 4, retryDelay: 50 });
     }
   });
 

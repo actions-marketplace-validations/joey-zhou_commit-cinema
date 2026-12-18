@@ -1,0 +1,96 @@
+name: "Commit Cinema — Git Evolution Poster & Video"
+description: "Zero-FFmpeg, 100% local Git architecture evolution video (MP4/WebM/GIF) and Year-in-Code PNG poster generator with Human vs AI attribution."
+author: "JoeyZhou"
+
+branding:
+  icon: "film"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Path to the local Git repository to visualize."
+    required: false
+    default: "."
+  output:
+    description: "Output file path (.png, .gif, .mp4, or .webm)."
+    required: false
+    default: "commit-cinema-poster.png"
+  aspect:
+    description: "Output viewport aspect ratio: 16:9 or 9:16."
+    required: false
+    default: "16:9"
+  duration:
+    description: "Target compressed video/GIF duration in seconds (10-120; ignored for PNG posters)."
+    required: false
+    default: "15"
+  theme:
+    description: "Dark-cinema color theme: obsidian, cyber-amber, or nord-frost."
+    required: false
+    default: "obsidian"
+  since:
+    description: "Start date filter passed to git log (e.g. 2026-01-01)."
+    required: false
+    default: ""
+  until:
+    description: "End date filter passed to git log."
+    required: false
+    default: ""
+  author:
+    description: "Filter commits by author name or email (case-insensitive regex)."
+    required: false
+    default: ""
+  branch:
+    description: "Git branch or ref to visualize (defaults to HEAD)."
+    required: false
+    default: ""
+  max-commits:
+    description: "Limit visualization to the latest N commits."
+    required: false
+    default: ""
+  ai-pattern:
+    description: "Custom AI attribution regex (newline-separated for multiple patterns)."
+    required: false
+    default: ""
+  no-watermark:
+    description: "Set to true to hide the minimal bottom-right commit-cinema watermark."
+    required: false
+    default: "false"
+  no-renames:
+    description: "Set to true to skip rename detection for ultra-large repositories."
+    required: false
+    default: "false"
+
+outputs:
+  output-path:
+    description: "Absolute path to the generated PNG, GIF, MP4, or WebM artifact."
+    value: ${{ steps.export.outputs.output-path }}
+  commits:
+    description: "Total number of commits included in the visualization."
+    value: ${{ steps.export.outputs.commits }}
+  ai-commits:
+    description: "Number of AI-assisted or AI-autonomous commits detected."
+    value: ${{ steps.export.outputs.ai-commits }}
+  ai-ratio:
+    description: "Percentage of AI-attributed commits (e.g. 12.5%)."
+    value: ${{ steps.export.outputs.ai-ratio }}
+
+runs:
+  using: "composite"
+  steps:
+    - id: export
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+        INPUT_ASPECT: ${{ inputs.aspect }}
+        INPUT_DURATION: ${{ inputs.duration }}
+        INPUT_THEME: ${{ inputs.theme }}
+        INPUT_SINCE: ${{ inputs.since }}
+        INPUT_UNTIL: ${{ inputs.until }}
+        INPUT_AUTHOR: ${{ inputs.author }}
+        INPUT_BRANCH: ${{ inputs.branch }}
+        INPUT_MAX_COMMITS: ${{ inputs.max-commits }}
+        INPUT_AI_PATTERN: ${{ inputs.ai-pattern }}
+        INPUT_NO_WATERMARK: ${{ inputs.no-watermark }}
+        INPUT_NO_RENAMES: ${{ inputs.no-renames }}
+      run: node "${GITHUB_ACTION_PATH}/scripts/run-action.mjs"

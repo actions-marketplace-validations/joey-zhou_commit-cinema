@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { existsSync, realpathSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { LineStatsMode } from "./git/parser.js";
 import {
@@ -21,6 +21,8 @@ export interface CinemaCliOptions {
   repoPath: string;
   since?: string;
   until?: string;
+  author?: string;
+  branch?: string;
   maxCommits?: number;
   aiPatterns: string[];
   aspect: AspectRatio;
@@ -43,7 +45,7 @@ export function parseArgs(argv: string[]): CinemaCliOptions | null {
     return null;
   }
   if (argv.includes("-v") || argv.includes("--version")) {
-    console.log("commit-cinema v0.1.0");
+    console.log("commit-cinema v0.2.0");
     return null;
   }
 
@@ -69,6 +71,10 @@ export function parseArgs(argv: string[]): CinemaCliOptions | null {
       opts.since = argv[++i];
     } else if (arg === "--until" && argv[i + 1]) {
       opts.until = argv[++i];
+    } else if (arg === "--author" && argv[i + 1]) {
+      opts.author = argv[++i];
+    } else if (arg === "--branch" && argv[i + 1]) {
+      opts.branch = argv[++i];
     } else if (arg === "--max-commits" && argv[i + 1]) {
       const n = Number.parseInt(argv[++i], 10);
       if (Number.isFinite(n) && n > 0) opts.maxCommits = n;
@@ -116,7 +122,7 @@ export function parseArgs(argv: string[]): CinemaCliOptions | null {
 }
 
 function printHelp(): void {
-  console.log(`commit-cinema v0.1.0 — Zero-FFmpeg 60fps dark-cinema Git visualizer
+  console.log(`commit-cinema v0.2.0 — Zero-FFmpeg 60fps dark-cinema Git visualizer
 
 Usage:
   commit-cinema [repo-path] [options]
@@ -124,6 +130,8 @@ Usage:
 Options:
   --since <date>         Start date filter (e.g. 2026-01-01)
   --until <date>         End date filter
+  --author <pattern>     Filter commits by author name or email (case-insensitive regex)
+  --branch <ref>         Git branch or ref to visualize (default: HEAD)
   --max-commits <n>      Limit to the latest N commits
   --ai-pattern <regex>   Custom AI attribution regex (repeatable)
   --aspect <ratio>       Output viewport: 16:9 | 9:16 (default: 16:9)
@@ -131,13 +139,14 @@ Options:
   --theme <name>         Color theme: obsidian | cyber-amber | nord-frost
   --line-stats           Always compute per-file line additions/deletions
   --no-line-stats        Skip line diff stats for maximum parse speed
+  --no-renames           Skip rename detection for ultra-large repos
   --no-watermark         Hide minimal bottom-right watermark
   --port <n>             Local preview port on 127.0.0.1 (default: random)
   --no-open              Start local preview server without launching browser
   --no-serve             Parse and print stats only without starting server
   --no-headless          Open visible browser instead of headless Chrome/Edge for --export
   --json <file>          Write compact TimelinePayload JSON and exit
-  --export <file>        Export MP4, WebM, or GIF directly via WebCodecs (zero FFmpeg)
+  --export <file>        Export MP4, WebM, GIF, or PNG poster directly (zero FFmpeg)
   -v, --version          Show version
   -h, --help             Show help
 `);
@@ -151,6 +160,8 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
     const result = await buildRepositoryTimeline(opts.repoPath, {
       since: opts.since,
       until: opts.until,
+      author: opts.author,
+      branch: opts.branch,
       maxCommits: opts.maxCommits,
       customPatterns: opts.aiPatterns,
       durationSec: opts.durationSec,
@@ -176,7 +187,14 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
       `[commit-cinema] Timeline: ${meta.durationSec}s @ ${meta.fps}fps (${meta.totalFrames} frames), ${payload.paths.length} unique nodes, peak active=${meta.peakActiveNodes}${meta.folded ? ` (folded depth=${meta.foldDepth}, raw peak=${meta.peakRawNodes})` : ""}.`,
     );
 
+    if (process.env.GITHUB_ACTIONS === "true" && attribution.totalCommits <= 1) {
+      console.log(
+        '[commit-cinema] Tip: Only <=1 commit found. In GitHub Actions, set "fetch-depth: 0" on actions/checkout to load full Git history.',
+      );
+    }
+
     if (opts.jsonOutputPath) {
+      mkdirSync(dirname(opts.jsonOutputPath), { recursive: true });
       writeFileSync(opts.jsonOutputPath, JSON.stringify(payload), "utf8");
       console.log(`[commit-cinema] Wrote timeline JSON to ${opts.jsonOutputPath}`);
       return;
@@ -283,7 +301,10 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
           void finishAndClose(running.close);
         });
         exportWatchdog = setTimeout(() => {
-          console.error("[commit-cinema] Headless export timed out after 180s.");
+          const tail = headlessSession?.getStderrTail();
+          console.error(
+            `[commit-cinema] Headless export timed out after 180s.${tail ? `\nBrowser stderr:\n${tail}` : ""}`,
+          );
           process.exitCode = 1;
           void finishAndClose(running.close);
         }, 180_000);

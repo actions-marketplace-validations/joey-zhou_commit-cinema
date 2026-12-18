@@ -4,6 +4,7 @@
 
 **Zero-FFmpeg, 100% local, 60fps dark-cinema Git architecture & milestone visualizer — built for the Human + AI coding era.**
 
+[![CI](https://github.com/joey-zhou/commit-cinema/actions/workflows/ci.yml/badge.svg)](https://github.com/joey-zhou/commit-cinema/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6.svg)](https://www.typescriptlang.org/)
@@ -69,8 +70,48 @@ npx github:joey-zhou/commit-cinema . --duration 15 --aspect 16:9 --export ./demo
 # Export a crisp Year-in-Code summary poster PNG (16:9 or 9:16)
 npx github:joey-zhou/commit-cinema . --since 2026-01-01 --aspect 16:9 --export ./recap-poster.png
 
+# Generate a personal recap inside a team repository by author or branch
+npx github:joey-zhou/commit-cinema . --since 2026-01-01 --author "your-name" --branch main --export ./my-2026.png
+
 # Export VP9 WebM or use custom AI attribution regexes
 npx github:joey-zhou/commit-cinema /path/to/repo --theme cyber-amber --ai-pattern "my-ai-bot" --export ./reel.webm
+```
+
+### GitHub Action (Auto-Update README Poster / GIF)
+
+Drop `commit-cinema` into any repository workflow to automatically refresh your README's Year-in-Code poster or evolution GIF on releases or a weekly schedule (zero FFmpeg, runs natively on `ubuntu-latest`):
+
+```yaml
+name: Update Evolution Poster
+on:
+  schedule:
+    - cron: "0 0 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  poster:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: joey-zhou/commit-cinema@v0.2.0
+        with:
+          output: docs/assets/evolution-poster.png
+          since: 2026-01-01
+          aspect: "16:9"
+          theme: obsidian
+
+      - name: Commit updated poster
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/assets/evolution-poster.png
+          git diff --staged --quiet || (git commit -m "docs: refresh commit-cinema poster" && git push)
 ```
 
 ### CLI Options
@@ -78,6 +119,8 @@ npx github:joey-zhou/commit-cinema /path/to/repo --theme cyber-amber --ai-patter
 | Flag | Description |
 |---|---|
 | `--since <date>` / `--until <date>` | Filter commit history date range |
+| `--author <pattern>` | Filter commits by author name or email (case-insensitive regex) |
+| `--branch <ref>` | Git branch or ref to visualize (default `HEAD`) |
 | `--max-commits <n>` | Limit visualization to the latest `N` commits |
 | `--ai-pattern <regex>` | Custom AI attribution regex (repeatable) |
 | `--aspect <16:9 \| 9:16>` | Landscape or vertical portrait safe-zone framing (default `16:9`) |
@@ -130,7 +173,7 @@ See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the full rendering pipeli
 - [x] **M2**: WebGL2 dark-cinema modular constellation renderer + Kawase bloom + storyline waveform & 16:9/9:16 adaptive HUD
 - [x] **M3**: Zero-FFmpeg WebCodecs MP4/WebM & pure-JS GIF exporter + headless CLI auto-export (`--export`) + static GitHub Pages showcase
 - [x] **v0.1.0 GitHub Launch**: Public release with live GitHub Pages demo and zero-config `npx github:joey-zhou/commit-cinema`
-- [x] **v0.2 Summary Poster & Online JSON Loader**: One-click 16:9 / 9:16 Year-in-Code PNG poster export and browser drag-and-drop `--json` replay
+- [x] **v0.2.0 GitHub Action, Poster & Personal Filters**: Reusable composite `action.yml`, 16:9 / 9:16 Year-in-Code PNG poster export, `--author` / `--branch` filters, and browser drag-and-drop `--json` replay
 - [ ] **Community Expansion**: Optional npm registry mirror & expanded showcase gallery
 
 ---

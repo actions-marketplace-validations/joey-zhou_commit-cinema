@@ -1,6 +1,6 @@
 {
   "name": "commit-cinema",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Zero-FFmpeg, 100% local, 60fps dark-cinema Git repository growth visualizer with Human vs AI collaboration beams.",
   "type": "module",
   "license": "MIT",

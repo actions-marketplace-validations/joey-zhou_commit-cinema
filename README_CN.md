@@ -4,6 +4,7 @@
 
 **零 FFmpeg、100% 本地离线、60fps 暗黑电影级 Git 架构演进与里程碑可视化 CLI —— 专为人类 + AI 协作编程时代打造。**
 
+[![CI](https://github.com/joey-zhou/commit-cinema/actions/workflows/ci.yml/badge.svg)](https://github.com/joey-zhou/commit-cinema/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6.svg)](https://www.typescriptlang.org/)
@@ -68,8 +69,48 @@ npx github:joey-zhou/commit-cinema . --duration 15 --aspect 16:9 --export ./demo
 # 一键导出暗黑电影风「年度代码复盘 PNG 海报」（支持 16:9 与 9:16）
 npx github:joey-zhou/commit-cinema . --since 2026-01-01 --aspect 16:9 --export ./recap-poster.png
 
+# 在团队大仓中按作者或指定分支生成个人年度战报
+npx github:joey-zhou/commit-cinema . --since 2026-01-01 --author "your-name" --branch main --export ./my-2026.png
+
 # 导出 VP9 WebM 或自定义 AI 归因正则
 npx github:joey-zhou/commit-cinema /path/to/repo --theme cyber-amber --ai-pattern "my-ai-bot" --export ./reel.webm
+```
+
+### GitHub Action（自动更新仓库 README 海报 / 动图）
+
+在任意仓库添加下方 Workflow，即可每周或发版时自动刷新 README 中的年度复盘海报或演进 GIF（零 FFmpeg，原生兼容 `ubuntu-latest`）：
+
+```yaml
+name: Update Evolution Poster
+on:
+  schedule:
+    - cron: "0 0 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  poster:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: joey-zhou/commit-cinema@v0.2.0
+        with:
+          output: docs/assets/evolution-poster.png
+          since: 2026-01-01
+          aspect: "16:9"
+          theme: obsidian
+
+      - name: Commit updated poster
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/assets/evolution-poster.png
+          git diff --staged --quiet || (git commit -m "docs: refresh commit-cinema poster" && git push)
 ```
 
 ### 常用 CLI 参数
@@ -77,6 +118,8 @@ npx github:joey-zhou/commit-cinema /path/to/repo --theme cyber-amber --ai-patter
 | 参数 | 说明 |
 |---|---|
 | `--since <date>` / `--until <date>` | 按时间区间过滤提交历史 |
+| `--author <pattern>` | 按作者名或邮箱过滤提交（忽略大小写正则，适合个人复盘） |
+| `--branch <ref>` | 指定分支或引用进行可视化（默认 `HEAD`） |
 | `--max-commits <n>` | 仅可视化最新 `N` 条提交 |
 | `--ai-pattern <regex>` | 自定义 AI 归因正则（可重复传入） |
 | `--aspect <16:9 \| 9:16>` | 横屏或竖屏安全区画幅（默认 `16:9`） |
@@ -129,7 +172,7 @@ flowchart LR
 - [x] **M2**：WebGL2 暗黑分星区架构渲染器 + Kawase Bloom + 演进波形轨与 16:9/9:16 自适应 HUD
 - [x] **M3**：零 FFmpeg WebCodecs MP4/WebM 与纯 JS GIF 导出引擎 + 无头 CLI 自动导出（`--export`）+ GitHub Pages 静态体验页
 - [x] **v0.1.0 GitHub 首发**：公开仓库、在线体验页与零配置 `npx github:joey-zhou/commit-cinema`
-- [x] **v0.2 年度复盘海报与拖拽回放**：新增 16:9 / 9:16 年度总结 PNG 海报导出与在线页面拖入 `--json` 本地回放
+- [x] **v0.2.0 GitHub Action、年度海报与个人过滤**：新增可复用 `action.yml`、16:9 / 9:16 年度总结 PNG 海报导出、`--author` / `--branch` 过滤与在线页面拖入 `--json` 本地回放
 - [ ] **社区生态拓展**：可选 npm 镜像同步与更多顶流开源仓案例库
 
 ---

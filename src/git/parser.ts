@@ -45,6 +45,8 @@ export type LineStatsMode = "auto" | "always" | "never";
 export interface GitParseOptions {
   since?: string;
   until?: string;
+  author?: string;
+  branch?: string;
   maxCommits?: number;
   /** "auto" enables --numstat for <=1000 commits and uses fast tree-only --raw for larger repos. */
   lineStats?: LineStatsMode;
@@ -475,26 +477,44 @@ export async function resolveGitRepoRoot(repoPath: string): Promise<string> {
   throw new Error(`Not a Git repository: ${absPath}`);
 }
 
+function sanitizeGitRef(branch?: string): string | undefined {
+  const trimmed = branch?.trim();
+  if (!trimmed) return undefined;
+  // Reject leading dash so a branch name is never interpreted as a git CLI option.
+  if (trimmed.startsWith("-")) {
+    throw new Error(`Invalid Git branch/ref: ${trimmed}`);
+  }
+  return trimmed;
+}
+
 export async function estimateCommitCount(
   repoPath: string,
-  options?: Pick<GitParseOptions, "since" | "until" | "maxCommits">,
+  options?: Pick<GitParseOptions, "since" | "until" | "author" | "branch" | "maxCommits">,
 ): Promise<number> {
-  const args = ["rev-list", "--count", "HEAD"];
+  const ref = sanitizeGitRef(options?.branch);
+  const args = ["rev-list", "--count"];
   if (options?.since) args.push(`--since=${options.since}`);
   if (options?.until) args.push(`--until=${options.until}`);
+  if (options?.author) {
+    args.push("--regexp-ignore-case", `--author=${options.author}`);
+  }
   if (options?.maxCommits && options.maxCommits > 0) {
     args.push(`--max-count=${Math.floor(options.maxCommits)}`);
   }
+  args.push(ref ?? "HEAD");
 
   const res = await runGitCapture(repoPath, args);
   if (res.code !== 0) {
-    // Unborn branch (repo initialized with 0 commits).
-    if (
+    const isUnknownRef =
       res.stderr.includes("unknown revision") ||
       res.stderr.includes("does not have any commits") ||
-      res.stderr.includes("bad revision")
-    ) {
+      res.stderr.includes("bad revision");
+    if (isUnknownRef && !ref) {
+      // Unborn default branch (repo initialized with 0 commits).
       return 0;
+    }
+    if (isUnknownRef && ref) {
+      throw new Error(`Unknown Git branch or ref: ${ref}`);
     }
     throw new Error(`git rev-list failed: ${res.stderr.trim()}`);
   }
@@ -541,10 +561,13 @@ export async function parseGitTags(repoPath: string): Promise<GitTag[]> {
 export function buildGitLogArgs(options: {
   since?: string;
   until?: string;
+  author?: string;
+  branch?: string;
   maxCommits?: number;
   includeLineStats: boolean;
   detectRenames: boolean;
 }): string[] {
+  const ref = sanitizeGitRef(options.branch);
   const args = [
     "-c",
     "core.quotepath=false",
@@ -566,11 +589,17 @@ export function buildGitLogArgs(options: {
   if (options.until) {
     args.push(`--until=${options.until}`);
   }
+  if (options.author) {
+    args.push("--regexp-ignore-case", `--author=${options.author}`);
+  }
   if (options.maxCommits && options.maxCommits > 0) {
     args.push(`--max-count=${Math.floor(options.maxCommits)}`);
   }
 
   args.push("--format=tformat:%x1e%H%x00%at%x00%an%x00%ae%x00%cn%x00%ce%x00%s%x00%b");
+  if (ref) {
+    args.push(ref);
+  }
   return args;
 }
 
@@ -598,6 +627,8 @@ export async function* streamGitCommits(
   const args = buildGitLogArgs({
     since: options.since,
     until: options.until,
+    author: options.author,
+    branch: options.branch,
     maxCommits: options.maxCommits,
     includeLineStats,
     detectRenames: options.detectRenames ?? true,
@@ -670,13 +701,19 @@ export async function parseGitRepository(
   });
 
   let usedLineStats = false;
-  while (true) {
-    const step = await gen.next();
-    if (step.done) {
-      usedLineStats = step.value.usedLineStats;
-      break;
+  try {
+    while (true) {
+      const step = await gen.next();
+      if (step.done) {
+        usedLineStats = step.value.usedLineStats;
+        break;
+      }
+      commits.push(step.value);
     }
-    commits.push(step.value);
+  } catch (err) {
+    // Wait for concurrent git tag process to exit so Windows never holds a dangling cwd lock.
+    await tagsPromise.catch(() => []);
+    throw err;
   }
 
   const tags = await tagsPromise;

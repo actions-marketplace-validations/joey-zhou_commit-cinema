@@ -67,6 +67,8 @@ export async function buildRepositoryTimeline(
   const gen = streamGitCommits(repoRoot, {
     since: options.since,
     until: options.until,
+    author: options.author,
+    branch: options.branch,
     maxCommits: options.maxCommits,
     lineStats: options.lineStats,
     detectRenames: options.detectRenames,
@@ -74,38 +76,43 @@ export async function buildRepositoryTimeline(
   });
 
   let usedLineStats = false;
-  while (true) {
-    const step = await gen.next();
-    if (step.done) {
-      usedLineStats = step.value.usedLineStats;
-      break;
-    }
-
-    const commit = step.value;
-    const attribution = classifyCommit(commit, compiledPatterns);
-    commit.body = "";
-    attributedCommits.push({ ...commit, attribution });
-
-    const dayKey = toUtcDateString(commit.timestamp);
-    let bucket = dailyBuckets.get(dayKey);
-    if (!bucket) {
-      bucket = { human: 0, ai: 0 };
-      dailyBuckets.set(dayKey, bucket);
-    }
-
-    if (attribution.kind === "human") {
-      humanCommits++;
-      bucket.human++;
-    } else {
-      if (attribution.kind === "ai-assisted") {
-        aiAssistedCommits++;
-      } else {
-        aiAutonomousCommits++;
+  try {
+    while (true) {
+      const step = await gen.next();
+      if (step.done) {
+        usedLineStats = step.value.usedLineStats;
+        break;
       }
-      bucket.ai++;
-      const toolName = attribution.aiTool ?? "AI";
-      byTool[toolName] = (byTool[toolName] ?? 0) + 1;
+
+      const commit = step.value;
+      const attribution = classifyCommit(commit, compiledPatterns);
+      commit.body = "";
+      attributedCommits.push({ ...commit, attribution });
+
+      const dayKey = toUtcDateString(commit.timestamp);
+      let bucket = dailyBuckets.get(dayKey);
+      if (!bucket) {
+        bucket = { human: 0, ai: 0 };
+        dailyBuckets.set(dayKey, bucket);
+      }
+
+      if (attribution.kind === "human") {
+        humanCommits++;
+        bucket.human++;
+      } else {
+        if (attribution.kind === "ai-assisted") {
+          aiAssistedCommits++;
+        } else {
+          aiAutonomousCommits++;
+        }
+        bucket.ai++;
+        const toolName = attribution.aiTool ?? "AI";
+        byTool[toolName] = (byTool[toolName] ?? 0) + 1;
+      }
     }
+  } catch (err) {
+    await tagsPromise.catch(() => []);
+    throw err;
   }
 
   const sortedDates = Array.from(dailyBuckets.keys()).sort();

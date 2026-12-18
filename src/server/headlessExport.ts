@@ -72,6 +72,7 @@ export function findLocalChromiumBrowser(options: BrowserProbeOptions = {}): str
 export interface HeadlessSession {
   child: ChildProcess;
   browserPath: string;
+  getStderrTail: () => string;
   cleanup: () => Promise<void>;
 }
 
@@ -84,6 +85,13 @@ export function launchHeadlessExportBrowser(
   targetUrl: string,
 ): HeadlessSession {
   const profileDir = mkdtempSync(join(tmpdir(), "commit-cinema-chrome-"));
+  const needsNoSandbox =
+    process.platform === "linux" &&
+    (process.env.CI === "true" ||
+      process.env.GITHUB_ACTIONS === "true" ||
+      process.env.COMMIT_CINEMA_NO_SANDBOX === "1" ||
+      (typeof process.getuid === "function" && process.getuid() === 0));
+
   const args = [
     "--headless=new",
     "--no-first-run",
@@ -91,9 +99,13 @@ export function launchHeadlessExportBrowser(
     "--disable-background-timer-throttling",
     "--disable-renderer-backgrounding",
     "--disable-backgrounding-occluded-windows",
+    "--disable-dev-shm-usage",
     "--autoplay-policy=no-user-gesture-required",
     "--enable-webgl",
     "--ignore-gpu-blocklist",
+    // Allow software SwiftShader WebGL2 fallback on GPU-less Linux CI runners (Chrome 130+).
+    "--enable-unsafe-swiftshader",
+    ...(needsNoSandbox ? ["--no-sandbox"] : []),
     "--window-size=1280,720",
     `--user-data-dir=${profileDir}`,
     targetUrl,
@@ -104,8 +116,11 @@ export function launchHeadlessExportBrowser(
     windowsHide: true,
   });
 
-  // Drain stderr so the child process never blocks on a full pipe buffer.
-  child.stderr?.resume();
+  // Retain only a small stderr ring tail so pipe never stalls while still surfacing CI crash details.
+  let stderrTail = "";
+  child.stderr?.on("data", (chunk: Buffer) => {
+    stderrTail = (stderrTail + chunk.toString("utf8")).slice(-2048);
+  });
 
   let cleaned = false;
   const cleanup = async (): Promise<void> => {
@@ -149,5 +164,5 @@ export function launchHeadlessExportBrowser(
     }
   };
 
-  return { child, browserPath, cleanup };
+  return { child, browserPath, getStderrTail: () => stderrTail.trim(), cleanup };
 }
