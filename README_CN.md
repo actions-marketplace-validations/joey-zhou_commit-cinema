@@ -9,8 +9,9 @@
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6.svg)](https://www.typescriptlang.org/)
 [![Live Demo](https://img.shields.io/badge/在线体验-GitHub%20Pages-38BDF8.svg)](https://joey-zhou.github.io/commit-cinema/)
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-GitHub%20Action-2088FF.svg)](https://github.com/marketplace/actions/commit-cinema-git-evolution-poster-video)
 
-[English](./README.md) | 简体中文 | [在线交互体验](https://joey-zhou.github.io/commit-cinema/)
+[English](./README.md) | 简体中文 | [在线交互体验](https://joey-zhou.github.io/commit-cinema/) | [GitHub Action 市场](https://github.com/marketplace/actions/commit-cinema-git-evolution-poster-video)
 
 <br />
 
